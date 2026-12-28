@@ -34,7 +34,33 @@ test("unknown goals ask for context instead of guessing from an incidental match
 });
 
 test("plain language outside the curated tasks can still identify a pattern", () => {
-  expect(recommend({ goal: "keep my place when I go back" }).picks?.[0].id).toBe("scroll-restoration");
+  expect(recommend({ goal: "space between characters" }).picks?.[0].id).toBe("tracking");
+});
+
+test("specific work takes precedence over the project and adapts to the device", () => {
+  const goal = "Edit a customer without leaving the list on my dashboard";
+  const ids = (options: Parameters<typeof recommend>[0]) => recommend(options).picks?.map((p) => p.id);
+  expect(ids({ goal })).toEqual(["data-table", "side-sheet", "form-field"]);
+  expect(ids({ goal: goal + " on mobile" })).toEqual(["bottom-sheet", "form-field", "sticky-actions"]);
+  expect(ids({ goal, mobile: true })).toEqual(ids({ goal, project: "mobile" }));
+  expect(ids({ goal: "Dashboard where people edit tasks" })).toContain("side-sheet");
+});
+
+test("the plan carries local timings into the chosen interaction", () => {
+  const goal = "The login card changes height between steps";
+  const settings = { "container-resize": { dur: 320 } };
+  const plan = recommend({ goal, settings });
+  expect(plan.picks?.find((p) => p.id === "container-resize")?.implementation).toContain("320ms");
+  const reduced = recommend({ goal, settings, reducedMotion: true });
+  expect(reduced.picks?.map((p) => p.id)).toEqual(["sign-in", "form-field"]);
+});
+
+test("reduced motion keeps controls and removes conflicting impact effects", () => {
+  const plan = recommend({ goal: "Heavy sword attacks need more impact", reducedMotion: true });
+  expect(plan.picks?.map((p) => p.id)).toContain("knockback");
+  expect(JSON.stringify([plan.picks, plan.apply, plan.rationale])).not.toMatch(/shake|flash|camera/i);
+  const menu = recommend({ goal: "Open an action menu", mobile: true, reducedMotion: true });
+  expect(menu.picks?.map((p) => p.id)).toEqual(["bottom-sheet"]);
 });
 
 test("a project can repeat existing settings and omit already installed primitives", () => {
