@@ -17,6 +17,41 @@ bun run dev
 
 Use `bun run build` to generate `dist/pharos.html`. Open that file directly in a browser or copy it to another machine. The app, fonts and demos work offline. External references need an internet connection.
 
+## Use Pharos with an agent
+
+With the MCP server connected, ask your coding agent directly.
+
+> Use the Pharos MCP and figure out the best components and motions for this screen. Apply them using the existing design system.
+
+The agent inspects the project and describes the main task to Pharos. For example, a dashboard gets a stat card linked to the relevant table rows, an empty state and a loading skeleton. The agent can infer that from the screen without asking you for the component names.
+
+| Tool | When to use it |
+|---|---|
+| `recommend` | Choose up to four patterns for one task. Returns a reason, implementation guidance and checks. |
+| `search` | Find a pattern from a description such as “the menu grows out of the button”. |
+| `get_pattern` | Get the gallery prompt, adjustable values, alternatives and links for an ID. |
+
+For consistent results, pass the same `settings` to `recommend` across related screens, for example `{"container-resize":{"dur":320}}`. Use `get_pattern` to check each control's range. Pass `reducedMotion: true` for static feedback. For shadcn/ui projects, `installedShadcn` lists existing primitives so the response can identify missing ones.
+
+Pharos runs locally over stdio. It uses curated combinations and catalog search. It has no model or API key, reads no project files and stores no conversation history. The calling agent supplies a short English task description and makes any requested edits. When the task is unclear, Pharos asks the agent for more context.
+
+### Connect an MCP client
+
+After `bun install --frozen-lockfile`, add a server named `pharos` to your client's MCP configuration. Replace the paths with the output of `command -v bun` and the absolute path to this checkout's server.
+
+```json
+{
+  "mcpServers": {
+    "pharos": {
+      "command": "/absolute/path/to/bun",
+      "args": ["/absolute/path/to/pharos/scripts/mcp/server.ts"]
+    }
+  }
+}
+```
+
+For a server independent of the checkout, run `bun run build:mcp`, copy `dist/pharos.mjs` to a stable location and use that absolute path in `args`. Rebuild and replace the copy after catalog changes. Restart the client after changing the server.
+
 ## Explore
 
 - **Pages and components** show layout patterns and controls. Where applicable, the detail view includes shadcn/ui commands and links to examples on [21st.dev](https://21st.dev/community/components).
