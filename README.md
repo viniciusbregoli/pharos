@@ -59,6 +59,7 @@ For a server independent of the checkout, run `bun run build:mcp`, copy `dist/ph
 
 ## Explore
 
+- **21st.dev** collects examples by task. Open the section from the sidebar or Cmd+K, then search by technique or author. Each entry pairs a Pharos demo with an original implementation note and a link to the creator. **Copy for agent** includes the pattern ID and the source link.
 - **Pages and components** show layout patterns and controls. Where applicable, the detail view includes shadcn/ui commands and links to examples on [21st.dev](https://21st.dev/community/components).
 - **UX patterns and user flows** show individual interactions and longer sequences. Select any numbered step to pause on it.
 - **Motion and game design** cover interface transitions, game feel, lighting and camera movement. Scrub or slow a loop to see the timing.
@@ -67,6 +68,12 @@ For a server independent of the checkout, run `bun run build:mcp`, copy `dist/ph
 - **Before and after** keeps the content fixed so you can see what each design change does.
 - **Libraries** explains when to use seven different tools. The previews illustrate their roles. Each guide links to the original documentation or catalog.
 - **Prompts** summarizes items from [Emil Kowalski’s collection](https://aiforui.dev/prompts). Each copied request points the agent to the original.
+
+### Local implementation references
+
+Use MCP `search` with `area: "examples"` to narrow results to the 21st.dev selection. `get_pattern` returns the author, link and implementation note. When the corresponding reference exists at `~/.local/share/pharos-mcp/examples/<pattern-id>.tsx.txt`, the response includes its path as `example.localSource`. Pharos checks whether the file exists without loading or running the code.
+
+The public repo and offline gallery include no third-party component source from this collection. Local references may depend on separate packages, project helpers or assets. Check the author's license and dependencies before adapting an example.
 
 ## Make a brief
 
