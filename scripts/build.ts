@@ -1,0 +1,33 @@
+// Keep the standalone page usable over file:// without any network requests.
+import { $ } from "bun";
+import { entries } from "../src/entries/index.ts";
+import { glossary } from "./glossary.ts";
+
+const root = new URL("..", import.meta.url).pathname;
+const read = (path: string) => Bun.file(root + path).text();
+const base64 = async (path: string) => Buffer.from(await Bun.file(root + path).arrayBuffer()).toString("base64");
+
+const bundle = await Bun.build({
+  entrypoints: [root + "src/app.tsx"],
+  target: "browser",
+  minify: true,
+  define: { "process.env.NODE_ENV": '"production"' },
+});
+if (!bundle.success) throw new AggregateError(bundle.logs, "Bundling failed");
+const js = (await bundle.outputs[0]!.text()).replaceAll("</script", "<\\/script");
+
+const font = "assets/fonts/familjen-grotesk-latin-wght-normal.woff2";
+const compiled = await $`bunx --bun tailwindcss -i ./src/style.css --minify`.cwd(root).text();
+const css = compiled.replace("../" + font, `data:font/woff2;base64,${await base64(font)}`);
+
+const html = (await read("index.html"))
+  .replace('href="./assets/pharos.png"', `href="data:image/png;base64,${await base64("assets/pharos.png")}"`)
+  .replace('<link rel="stylesheet" href="./src/style.css" />', () => `<style>${css}</style>`)
+  .replace('<script type="module" src="./src/app.tsx"></script>', () => `<script type="module">${js}</script>`);
+if (/(?:src|href)="\.\//.test(html) || !css.includes("data:font/woff2")) throw new Error("Unbundled asset");
+
+await Bun.write(root + "dist/pharos.html", html);
+// Existing bookmarks and file-scoped local storage still use the original path.
+await Bun.write(root + "dist/alexandria.html", html);
+await Bun.write(root + "GLOSSARY.md", glossary(entries));
+console.log(`dist/pharos.html ${Math.round(html.length / 1024)} KB, ${entries.length} terms`);
