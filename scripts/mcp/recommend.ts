@@ -21,6 +21,8 @@ const matchIntent = createSearch(
 
 function selectPlan(goal: string, mobile: boolean, matches: Match[], project?: string): Plan | undefined {
   const scenario = scenarioFor(goal, mobile);
+  const interaction = matches[0]?.plan;
+  if (interaction && (!scenario || interaction.picks.every(id => scenario.picks.includes(id)))) return interaction;
   if (scenario) return scenario;
   const kind = projects.find((id) => id !== "mobile" && starters[id].match.test(goal));
   if (kind) return starters[kind];
