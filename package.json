@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "build:side-b": "bun examples/side-b/build.ts",
     "build": "bun scripts/build.ts",
     "mcp": "bun scripts/mcp/server.ts",
     "build:mcp": "bun build scripts/mcp/server.ts --target=bun --outfile dist/pharos.mjs",

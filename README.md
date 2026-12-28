@@ -140,3 +140,7 @@ Earlier Alexandria builds used `dist/alexandria.html`. The build still writes a 
 5. Run `bun run check`, `bun run build` and `bun test`. The build regenerates the plain-text glossary.
 
 The interface uses React, [shadcn/ui](https://ui.shadcn.com/) and [Tailwind CSS](https://tailwindcss.com/). Vite serves the development app. Bun bundles the standalone version. Familjen Grotesk is distributed under the [SIL Open Font License](assets/fonts/OFL.txt).
+
+## Example website
+
+[Side B](examples/side-b/README.md) is a fictional record collection for testing Pharos recommendations on an existing interface. Run `bun run build:side-b` and open `dist/side-b.html`. The example includes repeatable prompts for comparing the original and edited versions.
