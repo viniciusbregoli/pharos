@@ -5,7 +5,7 @@ import { createSearch } from "../../src/search.ts";
 import type { Knobs } from "../../src/types.ts";
 import { pattern, settingsFor } from "./catalog.ts";
 import { relations, supportsReduced } from "./graph.ts";
-import { controlsFor, type Memory } from "./memory.ts";
+import { controlsFor, projectPrompt, type Memory } from "./memory.ts";
 import type { Match } from "./semantic.ts";
 import { scenarioFor } from "./scenarios.ts";
 import { captureGuide } from "./compare.ts";
@@ -67,6 +67,7 @@ export function recommend({ goal, project, mobile, existingComponent, reducedMot
     next: "Inspect the current screen and retry with the main user action or a project type. Ask the user only if the target is still unclear.",
   };
 
+  const noTransition = saved?.detailTransition === "none" && plan.picks.includes("shared-element");
   const game = plan.picks.some(id => pattern(id).area === "game");
   const editor = onPhone ? saved?.mobileEditor : saved?.desktopEditor;
   const configured = plan.picks.map(id => {
@@ -79,6 +80,7 @@ export function recommend({ goal, project, mobile, existingComponent, reducedMot
     .sort((a, b) => preferred(b) - preferred(a)).map(pattern);
   const options = new Map<string, string>();
   function suggest(id: string, reason: string) {
+    if (noTransition && pattern(id).area === "ui") return;
     if (!available(id) || configured.includes(id) || plan?.picks.includes(id) || options.has(id)) return;
     if ((pattern(id).area === "game") !== game) return;
     if (onPhone ? id === "side-sheet" : id === "bottom-sheet") return;
@@ -94,16 +96,15 @@ export function recommend({ goal, project, mobile, existingComponent, reducedMot
   const picks = selected.map(entry => {
     const { id, name, area } = entry;
     const graph = relations(entry, onPhone);
-    const pairsWith = graph.pairsWith.filter(available);
+    const pairsWith = graph.pairsWith.filter(other => available(other) && !(noTransition && pattern(other).area === "ui"));
     for (const [other, difference] of entry.near) suggest(other, difference);
     const controls = controlsFor(entry, saved, settings?.[id]);
     const values = settingsFor(entry, controls);
     const timed = area === "ui" || area === "game" || id === "side-sheet";
     const detailed = timed || selected.length === 1 || Object.keys(controls).length;
-    const outsideDemo = saved?.durationMs !== undefined && entry.knobs.dur && controls.dur === undefined;
     return {
       id, name, area, preferred: !!preferred(id),
-      implementation: reduced ? graph.reducedMotion : detailed && !outsideDemo ? entry.prompt(values) : entry.is,
+      implementation: reduced ? graph.reducedMotion : detailed ? projectPrompt(entry, values, saved, settings?.[id]) : entry.is,
       example: reduced ? undefined : examples.get(id)?.url, useWhen: graph.useWhen,
       avoidWhen: reduced ? undefined : graph.avoidWhen, pairsWith,
     };

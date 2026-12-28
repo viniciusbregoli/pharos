@@ -5,6 +5,7 @@ import { z } from "zod/v4";
 import { byId } from "../../src/entries/index.ts";
 import type { Entry, Knobs } from "../../src/types.ts";
 import { pattern, settingsFor } from "./catalog.ts";
+import { relations } from "./graph.ts";
 import { home } from "./home.ts";
 
 export const projectKey = z.string().regex(/^[a-zA-Z0-9][a-zA-Z0-9._:/-]{0,119}$/)
@@ -90,4 +91,16 @@ export function controlsFor(entry: Entry, saved?: Profile, overrides?: Knobs) {
       settings.dur = duration;
   }
   return settings;
+}
+
+// Keep gallery slider settings valid even when the implementation uses a different project token.
+export function projectPrompt(entry: Entry, settings: Knobs, saved?: Profile, overrides?: Knobs) {
+  if (saved?.durationMs === 0) return relations(entry).reducedMotion;
+  if (entry.knobs.dur?.unit !== "ms" && entry.id !== "side-sheet") return entry.prompt(settings);
+  const duration = overrides?.dur ?? saved?.settings?.[entry.id]?.dur ?? saved?.durationMs;
+  if (saved?.easing || (duration !== undefined && duration !== settings.dur)) {
+    const timing = [duration !== undefined ? `${duration}ms` : "", saved?.easing].filter(Boolean).join(" ");
+    return `${entry.is} Use the project timing (${timing}) for this transition.`;
+  }
+  return entry.prompt(settings);
 }

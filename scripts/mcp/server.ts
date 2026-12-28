@@ -4,7 +4,7 @@ import { z } from "zod/v4";
 import { AREAS } from "../../src/brief.ts";
 import { recipes } from "../../src/recipes.ts";
 import { detail, pattern, summary } from "./catalog.ts";
-import { controlsFor, patternId, profile, ProjectStore, projectKey, verdict } from "./memory.ts";
+import { controlsFor, projectPrompt, patternId, profile, ProjectStore, projectKey, verdict } from "./memory.ts";
 import { ranked } from "./rank.ts";
 import { semantic } from "./semantic.ts";
 import { recommend } from "./recommend.ts";
@@ -128,7 +128,8 @@ server.registerTool("get_pattern", {
 }, async ({ id, projectKey, settings, mobile }) => {
   const memory = memoryFor(projectKey);
   const values = controlsFor(pattern(id), memory?.profile, settings);
-  return result({ ...detail(id, values, mobile), profile: memory?.profile, rating: memory?.ratings[id] });
+  const info = detail(id, values, mobile);
+  return result({ ...info, implementation: projectPrompt(pattern(id), info.settings, memory?.profile, settings), profile: memory?.profile, rating: memory?.ratings[id] });
 });
 
 await server.connect(new StdioServerTransport());
