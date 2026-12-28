@@ -31,6 +31,11 @@ export const originals: Album[] = catalog.map(([title, artist, genre, year], cov
   id: "lp-" + cover, title, artist, genre, year, cover, favorite: [1, 4, 7, 11].includes(cover),
 }));
 
+export function hasEdits(album: Album, data: FormData) {
+  return (["title", "artist", "year", "genre", "cover"] as const)
+    .some((key) => data.get(key) !== String(album[key]));
+}
+
 export function readShelf(value: string | null): Album[] {
   if (value === null) return originals;
   try {
