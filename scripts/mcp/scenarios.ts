@@ -240,6 +240,15 @@ const restorePosition = plan(
   "Save filters, the anchor item and its offset before leaving. Restore them after data loads, then return focus without another scroll.",
 );
 
+const artwork = "thumbnails?|photos?|images?|pictures?|artworks?|album art|cover art|(?:album|record|book) covers?";
+const preview = "preview(?:s|ing)?|viewers?|lightbox(?:es)?|full ?screen|larger (?:view|version)|shared element";
+const otherImageActions = has("upload\\w*|hover\\w*|carousel|swip\\w*");
+const openArtwork = plan(
+  ["shared-element", "scroll-restoration"],
+  "The selected item stays recognizable on the way in and easy to find on the way back.",
+  "Use the same image and crop anchor in both views. On Back, wait for the list, restore its position, then return focus to the selected item.",
+);
+
 // A list or filter mentioned as context can otherwise trigger an unrelated table or search flow.
 const navigationRules: Rule[] = [
   {
@@ -247,7 +256,7 @@ const navigationRules: Rule[] = [
     plan: restorePosition,
   },
   {
-    when: [has("gallery|thumbnails?"), has("detail (?:pane|panel)|split view|beside the (?:grid|list)|(?:grid|list) visible")],
+    when: [has(`gallery|${artwork}`), has("(?:detail|preview) (?:pane|panel)|split view|beside the (?:grid|list)|(?:grid|list) visible")],
     plan: plan(
       ["resizable-panels", "fade-through", "scroll-restoration"],
       "Keeping the grid visible lets people compare entries without losing their place.",
@@ -279,7 +288,7 @@ const editingRules: Rule[] = [
     ),
   },
   {
-    when: [has("edit|edits|editing|updat(?:e|es|ing)"), has("records?|rows?|customers?|contacts?|orders?|invoices?|products?|users?|tasks?|items?|entry|entries"), has("lists?|tables?|grids?|records?|rows?|details?|panel|dashboard")],
+    when: [has("edit|edits|editing|updat(?:e|es|ing)"), has("records?|albums?|rows?|customers?|contacts?|orders?|invoices?|products?|users?|tasks?|items?|entry|entries"), has("lists?|tables?|grids?|records?|rows?|details?|panel|dashboard")],
     plan: plan(
       ["data-table", "side-sheet", "form-field"],
       "The list stays visible for context while several fields are edited beside it.",
@@ -290,6 +299,17 @@ const editingRules: Rule[] = [
       "A focused sheet gives fields the full phone width and returns to the same list position.",
       "Keep Save above the keyboard and errors beside their fields. Guard unsaved edits on dismiss. Use a full page when the form needs more than a few fields.",
     ),
+  },
+  // Prefer the image over generic record details, but let an explicit edit keep its form.
+  {
+    when: [has(artwork), has(`${preview}|expand\\w*|enlarg\\w*|grow\\w*`)],
+    unless: otherImageActions,
+    plan: openArtwork,
+  },
+  {
+    when: [has(artwork), has("open(?:s|ing)?|inspect|tap(?:s|ping)?|click(?:s|ing)?"), has("details?")],
+    unless: otherImageActions,
+    plan: openArtwork,
   },
   {
     when: [has("open|opens|opening|view|viewing|inspect|show|see"), has("details?"), has("lists?|tables?|rows?|records?")],
@@ -571,12 +591,9 @@ const contentRules: Rule[] = [
     ),
   },
   {
-    when: [has("thumbnails?|photos?|images?|cards?"), has("open|opens|opening|expand\\w*|grow\\w*"), has("details?|full ?screen|viewer")],
-    plan: plan(
-      ["shared-element", "scroll-restoration"],
-      "The selected item stays recognizable on the way in and easy to find on the way back.",
-      "Use the same image and crop anchor in both views. On Back, wait for the list, restore its position, then return focus to the selected item.",
-    ),
+    when: [has("cards?"), has("open|opens|opening|expand\\w*|grow\\w*"), has(`details?|${preview}`)],
+    unless: otherImageActions,
+    plan: openArtwork,
   },
   {
     when: [has("load more|infinite scroll|pagination|paginated?")],
