@@ -57,7 +57,7 @@ export function recommend({ goal, project, mobile, existingComponent, reducedMot
   const saved = memory?.profile;
   const reduced = saved?.durationMs === 0 || reducedMotion || motionPreference.test(text);
   const plan = selectPlan(text.replace(motionPreference, " "), onPhone, matches, project);
-  const available = (id: string) => memory?.ratings[id] !== "rejected"
+  const available = (id: string) => id !== "none" && memory?.ratings[id] !== "rejected"
     && (!reduced || supportsReduced(pattern(id))) && !(id === "shared-element" && saved?.detailTransition === "none");
   const preferred = (id: string) => Number(memory?.ratings[id] === "preferred");
   const similar = matches.filter(({ id, score }) => score >= 0.44 && available(id)).slice(0, 5);
@@ -75,7 +75,7 @@ export function recommend({ goal, project, mobile, existingComponent, reducedMot
     return id;
   });
   const changed = configured.some((id, i) => id !== plan.picks[i] || !available(id));
-  const selected = [...new Set(configured)].filter(id => id !== "none" && available(id))
+  const selected = [...new Set(configured)].filter(available)
     .sort((a, b) => preferred(b) - preferred(a)).map(pattern);
   const options = new Map<string, string>();
   function suggest(id: string, reason: string) {
@@ -85,6 +85,12 @@ export function recommend({ goal, project, mobile, existingComponent, reducedMot
     options.set(id, reason);
   }
 
+  for (const id of plan.picks) {
+    if (memory?.ratings[id] !== "rejected") continue;
+    const entry = pattern(id);
+    for (const [other, difference] of entry.near) suggest(other, difference);
+    for (const other of relations(entry, onPhone).pairsWith) suggest(other, "Related interaction");
+  }
   const picks = selected.map(entry => {
     const { id, name, area } = entry;
     const graph = relations(entry, onPhone);
@@ -117,7 +123,7 @@ export function recommend({ goal, project, mobile, existingComponent, reducedMot
     status: "recommended",
     capture,
     rationale: !changed ? plan.rationale : reduced ? "Respect reduced motion." : "Adapt the interaction to saved project choices.",
-    apply: !changed ? plan.apply : selected.length
+    apply: !changed ? plan.apply : selected.length || (!reduced && candidates.length)
       ? "Keep the current layout and preserve focus. Use only compatible patterns below."
       : "Keep the layout still. Show the result immediately with a persistent label or a change in emphasis.",
     picks,
