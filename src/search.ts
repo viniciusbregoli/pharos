@@ -36,12 +36,13 @@ const FIELDS = [
   [1, (e: Searchable) => `${e.group} ${e.build}`],
 ] as const;
 
-export function createSearch<T extends Searchable>(entries: T[]) {
+export function createSearch<T extends Searchable>(entries: T[], { minCoverage = 0.34, literalFallback = true } = {}) {
   const index = entries.map((entry) => ({ entry, fields: FIELDS.map(([weight, read]) => [weight, tokens(read(entry))] as const) }));
 
   return (query: string): T[] => {
     let wanted = [...new Set(tokens(query))];
     // A query made only of filler ("make it") still deserves a literal try.
+    if (!wanted.length && !literalFallback) return [];
     if (!wanted.length) wanted = [...new Set(words(query).map(stem))];
     if (!wanted.length) return entries;
 
@@ -57,7 +58,7 @@ export function createSearch<T extends Searchable>(entries: T[]) {
         const covered = hits.filter((h) => h > 0).length / wanted.length;
         return { entry, covered, score: hits.reduce((sum, h, i) => sum + h * rarity[i]!, 0) * covered * (words(entry.name).join(" ") === exact ? 4 : 1) };
       })
-      .filter((r) => r.covered >= 0.34)
+      .filter((r) => r.covered >= minCoverage)
       .sort((a, b) => b.score - a.score);
 
     const best = scored[0]?.score ?? 0;

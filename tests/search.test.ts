@@ -44,3 +44,11 @@ test("an exact name comes first", () => {
 
 test("nonsense finds nothing", () => expect(search("zxqv blorptastic")).toEqual([]));
 test("an empty query keeps everything", () => expect(search("  ")).toHaveLength(entries.length));
+
+test("recommendations can require stronger evidence than a gallery search", () => {
+  const strict = createSearch(entries, { minCoverage: 1, literalFallback: false });
+  expect(strict("make it")).toEqual([]);
+  expect(strict("menu popover xxzzyy")).toEqual([]);
+  expect(search("menu popover xxzzyy").length).toBeGreaterThan(0);
+  expect(strict("origin aware popover")[0]?.id).toBe("origin-aware-popover");
+});
