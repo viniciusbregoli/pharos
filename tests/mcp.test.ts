@@ -143,11 +143,15 @@ test("an MCP client can discover and call Pharos from outside the checkout", asy
     expect(client.getServerVersion()?.name).toBe("pharos");
     expect(client.getInstructions()).toContain("inspect");
     const { tools } = await client.listTools();
-    expect(tools.map((tool) => tool.name).sort()).toEqual(["get_pattern", "recommend", "search"]);
+    expect(tools.map((tool) => tool.name).sort()).toEqual(["compare", "get_pattern", "recommend", "search"]);
     expect(tools.every((tool) => tool.annotations?.readOnlyHint)).toBe(true);
     const call = (name: string, args: Record<string, unknown>) => client.callTool({ name, arguments: args });
     const plan = await call("recommend", { goal: "dashboard" });
     expect(plan.structuredContent).toMatchObject({ status: "recommended" });
+    const change = await call("recommend", { goal: "dashboard", existingComponent: true });
+    expect(change.structuredContent).toMatchObject({ capture: expect.stringContaining("Before editing") });
+    const review = await call("compare", { before: "/tmp/old.png", after: "/tmp/new.png", output: "/tmp/change.html" });
+    expect(review.structuredContent).toMatchObject({ command: expect.stringContaining(path) });
     const matches = await call("search", { query: "numbers spinning", area: "ui", limit: 1 });
     expect(matches.structuredContent).toMatchObject({ matches: [{ id: "rolling-number" }] });
     expect((await call("get_pattern", { id: "missing" })).isError).toBe(true);
