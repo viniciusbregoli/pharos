@@ -234,6 +234,33 @@ const removalRules: Rule[] = [
   },
 ];
 
+const restorePosition = plan(
+  ["scroll-restoration"],
+  "People expect to continue browsing where they left off.",
+  "Save filters, the anchor item and its offset before leaving. Restore them after data loads, then return focus without another scroll.",
+);
+
+// A list or filter mentioned as context can otherwise trigger an unrelated table or search flow.
+const navigationRules: Rule[] = [
+  {
+    when: [has("go back|going back|on back|return(?:ing)? (?:from|to)|back to"), has("scroll position|same (?:item|thumbnail|row)|keyboard focus|saved filters?")],
+    plan: restorePosition,
+  },
+  {
+    when: [has("gallery|thumbnails?"), has("detail (?:pane|panel)|split view|beside the (?:grid|list)|(?:grid|list) visible")],
+    plan: plan(
+      ["resizable-panels", "fade-through", "scroll-restoration"],
+      "Keeping the grid visible lets people compare entries without losing their place.",
+      "Reuse the split layout. Change only the detail content and keep the selected tile in view. Make resizing optional and support arrow keys if a divider is draggable.",
+    ),
+    mobile: plan(
+      ["shared-element", "scroll-restoration"],
+      "The thumbnail connects the grid to the detail view when only one fits.",
+      "Keep the preview frame stable across both views. On Back, restore filters, position and focus to the original tile.",
+    ),
+  },
+];
+
 const editingRules: Rule[] = [
   {
     when: [has("auto ?sav(?:e|es|ing)|save automatically|saves? (?:as|while) \\w+ typ(?:e|es|ing)|sav(?:e|es|ing) drafts?")],
@@ -561,11 +588,7 @@ const contentRules: Rule[] = [
   },
   {
     when: [has("(?:my|their|your) place|scroll position|back to (?:the |my )?(?:list|results)")],
-    plan: plan(
-      ["scroll-restoration"],
-      "Returning to a list should continue the task instead of restarting it.",
-      "Save filters, the anchor item and its offset before leaving. Restore them after data loads, then return focus without another scroll.",
-    ),
+    plan: restorePosition,
   },
   {
     when: [has("tabs?"), has("switch\\w*|between|indicator|active|panels?|content")],
@@ -659,7 +682,7 @@ const contentRules: Rule[] = [
   },
 ];
 
-const rules: Rule[] = [...gameRules, agentApproval, ...removalRules, ...editingRules, ...accountRules, ...controlRules, ...contentRules];
+const rules: Rule[] = [...gameRules, agentApproval, ...removalRules, ...navigationRules, ...editingRules, ...accountRules, ...controlRules, ...contentRules];
 
 const project = has("landing page|marketing site|website|web app|(?:mobile|phone|chat|saas) app|saas|dashboard|portfolio|docs site|documentation|crm|(?:\\w+ )?game|platformer|app");
 
