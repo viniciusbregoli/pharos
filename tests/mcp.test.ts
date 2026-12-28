@@ -174,8 +174,8 @@ test("an MCP client can discover and call Pharos from outside the checkout", asy
     expect(client.getServerVersion()?.name).toBe("pharos");
     expect(client.getInstructions()).toContain("inspect");
     const { tools } = await client.listTools();
-    expect(tools.map((tool) => tool.name).sort()).toEqual(["compare", "get_pattern", "recommend", "search"]);
-    expect(tools.every((tool) => tool.annotations?.readOnlyHint)).toBe(true);
+    expect(tools.map((tool) => tool.name).sort()).toEqual(["compare", "feedback", "get_pattern", "get_project", "recommend", "save_project", "search"]);
+    expect(tools.filter(tool => !tool.annotations?.readOnlyHint).map(tool => tool.name).sort()).toEqual(["feedback", "save_project"]);
     const call = (name: string, args: Record<string, unknown>) => client.callTool({ name, arguments: args });
     const plan = await call("recommend", { goal: "dashboard" });
     expect(plan.structuredContent).toMatchObject({ status: "recommended" });
