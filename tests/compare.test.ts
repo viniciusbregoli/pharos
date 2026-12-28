@@ -47,6 +47,7 @@ test("review controls accept only safe project keys and known pattern IDs", asyn
     await compare(before, after, output, review);
     const html = await Bun.file(output).text();
     expect(html).toContain('data-project="owner/app"');
+    expect(html).toContain("color-scheme:light");
     expect(html).toContain('value="bottom-sheet"');
     expect(html).toContain('data-vote="rejected"');
     expect(html).toContain("Use the Pharos feedback tool");

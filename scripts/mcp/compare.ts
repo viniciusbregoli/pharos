@@ -66,7 +66,7 @@ export async function compare(before: string, after: string, output: string, con
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; media-src data:">
 <title>Pharos | Before and after</title>
 <style>
-*{box-sizing:border-box}body{margin:0 auto;padding:clamp(16px,4vw,56px);max-width:1800px;background:#f8f9fb;color:#172033;font:16px system-ui}
+:root{color-scheme:light}*{box-sizing:border-box}body{margin:0 auto;padding:clamp(16px,4vw,56px);max-width:1800px;background:#f8f9fb;color:#172033;font:16px system-ui}
 header,nav,footer{display:flex;align-items:center;flex-wrap:wrap;gap:8px}header{justify-content:space-between;margin-bottom:28px}
 h1{font-size:22px;letter-spacing:-.6px;margin:0}button{border:1px solid #d6deea;border-radius:8px;background:white;color:inherit;padding:10px 14px;font:inherit;cursor:pointer}
 button[aria-pressed=true]{background:#3158ce;color:white;border-color:#3158ce}kbd{font:12px monospace;margin-left:6px}
@@ -74,7 +74,7 @@ button[aria-pressed=true]{background:#3158ce;color:white;border-color:#3158ce}kb
 figure{min-width:0;margin:0}figcaption{font-weight:600;margin-bottom:10px}img,video{display:block;max-width:100%;max-height:960px;border-radius:8px;box-shadow:0 0 0 1px #d6deea}
 footer{margin-top:22px}input{flex:1;min-width:90px;accent-color:#3158ce}output{font-variant-numeric:tabular-nums}
 section{margin:0 0 24px;border-block:1px solid #d6deea;padding:16px 0;display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
-section p{width:100%;margin:0;color:#465777}label{overflow-wrap:anywhere}select,textarea{font:inherit;color:inherit;padding:10px;border-radius:8px;border:1px solid #aab9ce;width:100%}
+section p{width:100%;margin:0;color:#465777}label{overflow-wrap:anywhere}select,textarea{background:white;font:inherit;color:inherit;padding:10px;border-radius:8px;border:1px solid #aab9ce;width:100%}
 select{display:block;margin-top:6px}dialog{border:1px solid #d6deea;border-radius:14px;color:inherit;width:min(380px,90vw)}
 dialog::backdrop{background:#18274466}dialog button{display:block;margin-top:6px;width:100%;text-align:left}
 @media(max-width:680px){main{grid-auto-flow:row}button{padding:8px}nav{margin-top:8px}}
