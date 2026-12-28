@@ -1,0 +1,102 @@
+@import "tailwindcss" source("./");
+@import "tw-animate-css";
+
+@font-face {
+  font-family: "Familjen Grotesk";
+  src: url("../assets/fonts/familjen-grotesk-latin-wght-normal.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+@theme {
+  --font-sans: "Familjen Grotesk", system-ui, sans-serif;
+  --breakpoint-desk: 68rem;
+  --color-background: light-dark(#f8f9fb, #10141d);
+  --color-foreground: light-dark(#172033, #f0f3fa);
+  --color-card: light-dark(#ffffff, #191f2c);
+  --color-popover: var(--color-card);
+  --color-popover-foreground: var(--color-foreground);
+  --color-muted: light-dark(#e9eef6, #222b3b);
+  --color-muted-foreground: light-dark(#515e73, #b4bfd2);
+  --color-secondary: var(--color-muted);
+  --color-secondary-foreground: var(--color-foreground);
+  --color-border: light-dark(#d6deea, #354158);
+  --color-input: light-dark(#a9b5c8, #667692);
+  --color-primary: light-dark(#3158ce, #95b4ff);
+  --color-primary-foreground: light-dark(#ffffff, #101a32);
+  --color-accent: light-dark(#dfe9ff, #263858);
+  --color-accent-foreground: light-dark(#2244a3, #c6d8ff);
+  --color-ring: var(--color-primary);
+  --color-destructive: light-dark(#b42319, #ff9c94);
+  --color-beacon: #a8c6ff;
+  --color-beacon-hover: #c7daff;
+  --color-navy: #162137;
+}
+
+@layer base {
+  :root {
+    color-scheme: light dark;
+  }
+  * {
+    @apply border-border;
+    scrollbar-width: thin;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  button:not(:disabled),
+  input[type="range"] {
+    cursor: pointer;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-primary;
+  }
+  canvas {
+    @apply block aspect-[8/5] w-full rounded-xl bg-muted outline-1 -outline-offset-1 outline-border;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-bold leading-tight tracking-tight;
+  }
+  h2 {
+    @apply text-xl;
+  }
+  h3 {
+    @apply text-base;
+  }
+  input[type="range"] {
+    @apply h-8 min-w-0 accent-primary;
+  }
+  kbd {
+    @apply rounded border px-1.5 py-0.5 font-mono text-xs;
+  }
+  ::selection {
+    @apply bg-primary text-primary-foreground;
+  }
+}
+@layer components {
+  .tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr));
+  }
+  .reference {
+    @apply font-semibold text-primary underline underline-offset-4;
+  }
+  .caption {
+    @apply text-xs font-semibold tracking-widest text-muted-foreground uppercase;
+  }
+  @media (max-width: 480px) {
+    .tiles {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0s !important;
+    transition-duration: 0s !important;
+  }
+}
