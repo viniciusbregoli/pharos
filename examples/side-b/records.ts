@@ -1,0 +1,52 @@
+export const genres = ["Jazz", "Electronic", "Soul", "Rock", "Ambient"] as const;
+export type Genre = typeof genres[number];
+export type Album = {
+  id: string;
+  title: string;
+  artist: string;
+  genre: Genre;
+  year: number;
+  cover: number;
+  favorite: boolean;
+};
+export const orders = ["Recently added", "Artist A to Z", "Title A to Z", "Newest release"] as const;
+export type Order = typeof orders[number];
+
+const catalog: [string, string, Genre, number][] = [
+  ["Solar Radio", "Theo Vale", "Jazz", 1976],
+  ["Blue Hour", "Elise Arden", "Soul", 2021],
+  ["Modulations", "Forma", "Electronic", 1998],
+  ["Wild Bloom", "June Park", "Rock", 1984],
+  ["Coastline", "Onda Trio", "Jazz", 1971],
+  ["Soft Focus", "Mira Bell", "Ambient", 2018],
+  ["Double Take", "The Alternates", "Soul", 1969],
+  ["Intervals", "Index Club", "Electronic", 2003],
+  ["Evergreen", "Low Plains", "Rock", 1991],
+  ["Slow Drift", "Emil North", "Ambient", 2023],
+  ["Halftone", "Cora James", "Jazz", 1964],
+  ["Night Drive", "Mono Twin", "Electronic", 1987],
+];
+
+export const originals: Album[] = catalog.map(([title, artist, genre, year], cover) => ({
+  id: "lp-" + cover, title, artist, genre, year, cover, favorite: [1, 4, 7, 11].includes(cover),
+}));
+
+export function readShelf(value: string | null): Album[] {
+  if (value === null) return originals;
+  try {
+    const data = JSON.parse(value);
+    if (Array.isArray(data) && data.every((item) => item && typeof item.id === "string" &&
+      typeof item.artist === "string" && typeof item.title === "string" && Number.isInteger(item.year) &&
+      genres.includes(item.genre) && typeof item.favorite === "boolean" && Number.isInteger(item.cover) &&
+      item.cover >= 0 && item.cover < originals.length) && new Set(data.map((item) => item.id)).size === data.length) return data;
+  } catch {}
+  return originals;
+}
+
+export function selectAlbums(all: Album[], favorites: boolean, genre: Genre | "All", order: Order) {
+  const visible = all.filter((album) => (!favorites || album.favorite) && (genre === "All" || album.genre === genre));
+  if (order === "Artist A to Z") visible.sort((a, b) => a.artist.localeCompare(b.artist));
+  if (order === "Title A to Z") visible.sort((a, b) => a.title.localeCompare(b.title));
+  if (order === "Newest release") visible.sort((a, b) => b.year - a.year);
+  return visible;
+}
