@@ -8,10 +8,10 @@ import { controlsFor, patternId, profile, ProjectStore, projectKey, verdict } fr
 import { ranked } from "./rank.ts";
 import { semantic } from "./semantic.ts";
 import { recommend } from "./recommend.ts";
-import { captureGuide, compare, comparisonCommand } from "./compare.ts";
+import { captureGuide, compare, comparisonCommand, review } from "./compare.ts";
 
 if (process.argv[2] === "compare") {
-  await compare(process.argv[3], process.argv[4], process.argv[5]);
+  await compare(process.argv[3], process.argv[4], process.argv[5], process.argv[6] ? JSON.parse(process.argv[6]) : undefined);
   process.exit(0);
 }
 
@@ -94,9 +94,10 @@ server.registerTool("compare", {
     before: z.string().describe("Absolute path to the original PNG, JPEG, WebP, MP4 or WebM."),
     after: z.string().describe("Absolute path to a matching capture after the change."),
     output: z.string().describe("Absolute path for a new .html file. Existing files are preserved."),
+    review: review.optional().describe("Enable feedback for the patterns actually applied. The local file will display this project key."),
   }),
-}, async ({ before, after, output }) => result({
-  command: comparisonCommand(before, after, output),
+}, async ({ before, after, output, review }) => result({
+  command: comparisonCommand(before, after, output, review),
   next: "Run locally in a POSIX shell. Open the output and compare the same interaction. Share the local file with the user and summarize what changed.",
 }));
 
