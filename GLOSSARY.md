@@ -809,7 +809,7 @@ For agents: when the owner describes an effect without naming it, match their wo
 ### Shared element transition
 
 - **Also called:** Hero transition, Container transform, Magic move, layoutId animation
-- **Sounds like:** "the thumbnail grows into the full page", "the card I tapped becomes the next screen", "like opening an app from its icon"
+- **Sounds like:** "the thumbnail grows into the full page", "the card I tapped becomes the next screen", "like opening an app from its icon", "expand the album cover into a larger artwork preview", "open the image in a full screen viewer"
 - **What it is:** One element exists on both screens and travels between them, changing size and position, so the eye never loses it.
 - **In code:** Motion's layoutId, the View Transitions API with view-transition-name, or Hero in Flutter.
 - **Prompt:** Use a shared element transition: the tapped thumbnail itself moves and grows into the header image of the detail view over 420ms, ease-in-out, interpolating position, size and corner radius. The other thumbnails fade out. Going back reverses it to the same thumbnail.

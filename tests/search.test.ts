@@ -4,6 +4,10 @@ import { createSearch } from "../src/search.ts";
 
 const search = createSearch(entries);
 
+test.each(["artwork preview", "artwork viewer", "album cover", "expand image"])("finds the image transition for %s", (query) => {
+  expect(search(query)[0]?.id).toBe("shared-element");
+});
+
 // Worded differently from the entries' own phrases, so this checks the search and not the data.
 test.each([
   ["undo deleting an item", "undo-action"],
