@@ -1,4 +1,5 @@
 import { entries } from "../../src/entries/index.ts";
+import { examples } from "../../src/examples.ts";
 import { recipes } from "../../src/recipes.ts";
 import { createSearch } from "../../src/search.ts";
 import type { Knobs } from "../../src/types.ts";
@@ -66,7 +67,7 @@ export function recommend({ goal, project, mobile, existingComponent, reducedMot
     const timed = area === "ui" || area === "game" || id === "side-sheet";
     const detailed = timed || selected.length === 1 || settings?.[id];
     if (reduced) return { id, name, area };
-    return { id, name, area, implementation: detailed ? entry.prompt(values) : entry.is };
+    return { id, name, area, implementation: detailed ? entry.prompt(values) : entry.is, example: examples.get(id)?.url };
   });
   const missing = installedShadcn && [...new Set(selected.flatMap((entry) => entry.shadcn ?? []))]
     .filter((name) => !installedShadcn.includes(name));

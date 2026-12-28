@@ -66,7 +66,7 @@ server.registerTool("search", {
   annotations,
   inputSchema: z.object({
     query,
-    area: z.enum(AREAS.map(([area]) => area)).optional().describe("part for components, ui for interface motion, game for game feel."),
+    area: z.enum([...AREAS.map(([area]) => area), "examples"]).optional().describe("part for components, ui for motion, game for game feel, examples for curated 21st.dev references."),
     limit: z.number().int().min(1).max(10).default(5),
   }),
 }, async ({ query, area, limit }) => {
@@ -75,7 +75,7 @@ server.registerTool("search", {
 });
 
 server.registerTool("get_pattern", {
-  description: "Get a Pharos pattern's implementation prompt, controls, alternatives and references. Omit settings on the first call to discover ranges.",
+  description: "Get the implementation prompt, controls and references. For 21st.dev examples, check example.localSource before fetching anything. Omit settings on the first call to discover ranges.",
   annotations,
   inputSchema: z.object({
     id: z.string().min(1).max(100).describe("Pattern ID from recommend or search."),
