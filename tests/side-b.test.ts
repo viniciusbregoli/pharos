@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { exitSheet } from "../examples/side-b/motion.ts";
-import { hasEdits, originals, readShelf, selectAlbums } from "../examples/side-b/records.ts";
+import { emptyShelf, hasEdits, originals, readShelf, selectAlbums } from "../examples/side-b/records.ts";
 
 test("Side B keeps the original order when switching sort and filter modes", () => {
   const snapshot = JSON.stringify(originals);
@@ -12,6 +12,28 @@ test("Side B keeps the original order when switching sort and filter modes", () 
   expect(selectAlbums(originals, false, "All", "Artist A to Z")[0].artist).toBe("Cora James");
   expect(selectAlbums(originals, false, "All", "Title A to Z")[0].title).toBe("Blue Hour");
   expect(JSON.stringify(originals)).toBe(snapshot);
+});
+
+test("an empty genre in Favorites offers to show only the saved records", () => {
+  expect(emptyShelf(originals, true, "Ambient")).toEqual({
+    heading: "No Ambient favorites",
+    message: "Your 4 favorites are in other genres.",
+    label: "Show all favorites",
+    action: "clearGenre",
+  });
+  const one = emptyShelf(originals.slice(0, 2), true, "Rock");
+  expect(one.heading).toBe("No Rock favorites");
+  expect(one.message).toBe("Your favorite is in another genre.");
+  expect(one.label).toBe("Show my favorite");
+  expect(one.action).toBe("clearGenre");
+});
+
+test("an empty shelf offers an action that can reveal or add records", () => {
+  const unsaved = originals.map((album) => ({ ...album, favorite: false }));
+  expect(emptyShelf(unsaved, true, "Ambient").action).toBe("browse");
+  expect(emptyShelf(unsaved, true, "All").action).toBe("browse");
+  expect(emptyShelf([originals[0]], false, "Ambient").action).toBe("clearGenre");
+  expect(emptyShelf([], false, "All").action).toBe("add");
 });
 
 test("a saved shelf keeps edits and an intentionally empty collection", () => {

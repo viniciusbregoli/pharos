@@ -55,3 +55,31 @@ export function selectAlbums(all: Album[], favorites: boolean, genre: Genre | "A
   if (order === "Newest release") visible.sort((a, b) => b.year - a.year);
   return visible;
 }
+
+export function emptyShelf(albums: Album[], favorites: boolean, genre: Genre | "All") {
+  if (favorites) {
+    const count = albums.filter((album) => album.favorite).length;
+    if (count && genre !== "All") {
+      return {
+        heading: `No ${genre} favorites`,
+        message: count === 1 ? "Your favorite is in another genre." : `Your ${count} favorites are in other genres.`,
+        label: count === 1 ? "Show my favorite" : "Show all favorites",
+        action: "clearGenre",
+      } as const;
+    }
+    return {
+      heading: "No favorites yet", message: "Use the heart beside a record to save it here.",
+      label: "Browse collection", action: "browse",
+    } as const;
+  }
+  if (genre !== "All") {
+    return {
+      heading: `No matches in ${genre}`, message: "Try a different genre.",
+      label: "Clear filter", action: "clearGenre",
+    } as const;
+  }
+  return {
+    heading: "Your shelf is empty", message: "Add a record to start your collection.",
+    label: "Add a record", action: "add",
+  } as const;
+}
