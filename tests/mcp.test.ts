@@ -46,6 +46,28 @@ test("specific work takes precedence over the project and adapts to the device",
   expect(ids({ goal: "Dashboard where people edit tasks" })).toContain("side-sheet");
 });
 
+test("gallery detail keeps the grid visible on desktop and opens the selected thumbnail on phones", () => {
+  const gallery = (goal: string, mobile = false, reducedMotion = false) =>
+    recommend({ goal, mobile, reducedMotion, project: "app" }).picks?.map((p) => p.id);
+  const pane = "Open a gallery entry in a detail pane while keeping the grid visible.";
+  const beside = "Open a thumbnail in a gallery to inspect its details beside the list.";
+  const full = "Open a gallery entry from a thumbnail grid into a full-screen detail view.";
+  expect(gallery(pane)).toEqual(["resizable-panels", "fade-through", "scroll-restoration"]);
+  expect(gallery(beside)).toEqual(gallery(pane));
+  expect(gallery(pane, false, true)).toEqual(["resizable-panels", "scroll-restoration"]);
+  expect(gallery(full, true)).toEqual(["shared-element", "scroll-restoration"]);
+  expect(gallery(full, true, true)).toEqual(["scroll-restoration"]);
+});
+
+test("preserving filters on Back is a navigation task", () => {
+  for (const mobile of [false, true]) {
+    const goal = "Go back from a gallery detail view to the same thumbnail without losing scroll position, filters or keyboard focus.";
+    const plan = recommend({ goal, mobile, project: "app" });
+    expect(plan.picks?.map((p) => p.id)).toEqual(["scroll-restoration"]);
+    expect(recommend({ goal: "Filter products by price", mobile }).picks?.[0].id).toBe("search-filter");
+  }
+});
+
 test("the plan carries local timings into the chosen interaction", () => {
   const goal = "The login card changes height between steps";
   const settings = { "container-resize": { dur: 320 } };
