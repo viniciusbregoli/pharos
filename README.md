@@ -30,6 +30,11 @@ The agent inspects the project and describes the main task to Pharos. For exampl
 | `recommend` | Choose up to four patterns for one task. Returns a reason, implementation guidance and checks. |
 | `search` | Find a pattern from a description such as “the menu grows out of the button”. |
 | `get_pattern` | Get the gallery prompt, adjustable values, alternatives and links for an ID. |
+| `compare` | Create a local command to view matching screenshots or recordings side by side. |
+
+When editing an existing component, the agent can set `existingComponent: true` to get capture instructions before making changes. Ask it to show the before and after. The agent takes both captures with the same data and viewport, then runs the command returned by `compare`. The server never reads the captures.
+
+You can also run `bun scripts/mcp/server.ts compare /path/before.png /path/after.png /path/review.html` locally. Use PNG, JPEG or WebP images, or two MP4 or WebM recordings up to 32 MiB each. The output is a self-contained file with both captures embedded. Use B and A to switch versions, S to show both, and Space to play or pause recordings together. Use a new output path each time.
 
 For consistent results, pass the same `settings` to `recommend` across related screens, for example `{"container-resize":{"dur":320}}`. Use `get_pattern` to check each control's range. Pass `reducedMotion: true` for static feedback. For shadcn/ui projects, `installedShadcn` lists existing primitives so the response can identify missing ones.
 
