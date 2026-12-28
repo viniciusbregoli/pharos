@@ -4,8 +4,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "bun scripts/build.ts",
     "build:side-b": "bun examples/side-b/build.ts",
+    "build": "bun scripts/build.ts",
     "check": "tsc --noEmit",
     "test": "bun test"
   },
