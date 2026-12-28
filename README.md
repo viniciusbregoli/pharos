@@ -27,10 +27,13 @@ The agent inspects the project and describes the main task to Pharos. For exampl
 
 | Tool | When to use it |
 |---|---|
-| `recommend` | Choose up to four patterns for one task. Returns a reason, implementation guidance and checks. |
+| `recommend` | Compare suggested patterns and alternatives against the actual screen. The calling agent makes the final choice and explains the tradeoff. |
 | `search` | Find a pattern from a description such as “the menu grows out of the button”. |
-| `get_pattern` | Get the gallery prompt, adjustable values, alternatives and links for an ID. |
+| `get_pattern` | Inspect usage, tradeoffs, pairings, reduced motion, controls and implementation references. Pass `mobile` for phone pairings. |
 | `compare` | Create a local command to view matching screenshots or recordings side by side. |
+| `get_project` | Read the saved profile and pattern ratings for one project. |
+| `save_project` | Replace a confirmed profile. Passing `profile: null` forgets the profile and ratings. |
+| `feedback` | Mark one pattern `preferred` or `rejected` for this project. Use `clear` to remove its rating. |
 
 When editing an existing component, the agent can set `existingComponent: true` to get capture instructions before making changes. Ask it to show the before and after. The agent takes both captures with the same data and viewport, then runs the command returned by `compare`. The server never reads the captures.
 
@@ -38,7 +41,41 @@ You can also run `bun scripts/mcp/server.ts compare /path/before.png /path/after
 
 For consistent results, pass the same `settings` to `recommend` across related screens, for example `{"container-resize":{"dur":320}}`. Use `get_pattern` to check each control's range. Pass `reducedMotion: true` for static feedback. For shadcn/ui projects, `installedShadcn` lists existing primitives so the response can identify missing ones.
 
-Pharos runs locally over stdio. It uses curated combinations and catalog search. It has no model or API key, reads no project files and stores no conversation history. The calling agent supplies a short English task description and makes any requested edits. When the task is unclear, Pharos asks the agent for more context.
+### Local semantic search
+
+Run `bun run setup:semantic` once after installing dependencies. This downloads a pinned [MiniLM model and tokenizer](https://huggingface.co/Xenova/all-MiniLM-L6-v2), checks their SHA-256 digests, installs ONNX Runtime locally and indexes catalog descriptions, examples of user wording and public 21st.dev notes. Repeat after catalog changes and restart the server. Private component source stays outside the index.
+
+Pharos runs over stdio. Queries stay local and need no API key. The `retrieval` field reports the active mode. Missing, outdated or unsupported model installations fall back to keyword search and curated plans. Search combines exact names, word matches and semantic similarity. Recommendations retain curated plans for known actions and use semantic matches for unfamiliar wording and alternatives. If the evidence is weak, the agent gets a request for context.
+
+Pharos derives pairings from patterns used together for the same task and device. Each entry links to alternatives with their differences. Selected interactions have additional guidance on when to use or avoid them. A paired pattern is optional. For example, preserve scroll position when returning to a collection and skip the animated transition under reduced motion.
+
+### Save decisions and review a change
+
+The agent passes a stable `projectKey` such as `owner/repo:side-b` across worktrees and sessions. The separate `project` field describes the kind of app. Omitting the key keeps a request independent of stored preferences. Pharos reads no project files and stores no conversations. Profiles and ratings live in `~/.local/share/pharos-mcp/projects/memory.sqlite`. Set `PHAROS_HOME` to change the root for memory, examples and model files together.
+
+> Use Pharos. Remember that Side B uses shadcn/ui, 240 ms ease-out transitions, a side sheet for desktop editing and a bottom sheet on phones.
+
+The agent reads `get_project` before replacing the profile with `save_project` so it can preserve unrelated fields. An example request follows.
+
+```json
+{
+  "projectKey": "owner/repo:side-b",
+  "profile": {
+    "components": "shadcn/ui",
+    "durationMs": 240,
+    "easing": "ease-out",
+    "desktopEditor": "side-sheet",
+    "mobileEditor": "bottom-sheet",
+    "detailTransition": "shared-element"
+  }
+}
+```
+
+An explicit control value takes priority over saved pattern settings and general timing. Gallery sliders retain valid steps even when the implementation uses another duration. Zero duration requests static feedback.
+
+For visual feedback, include `"review": {"projectKey":"owner/repo:side-b","patterns":["bottom-sheet","form-field"]}` in `compare`. The resulting HTML contains the project key and captures. Select a pattern and press P to prefer, R to reject or C to clear. Paste the copied message into the agent to record the decision. The offline file cannot update the database on its own. Cmd+K, Ctrl+K or ? opens commands. Escape closes the menu.
+
+Preferred patterns rank higher among relevant options. Rejected patterns are excluded from recommendations and search for that key. Direct lookups by ID remain available. To rate without opening a comparison, tell the agent which pattern to remember and for which project.
 
 ### Connect an MCP client
 
