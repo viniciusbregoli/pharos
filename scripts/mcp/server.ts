@@ -16,7 +16,7 @@ if (process.argv[2] === "compare") {
 }
 
 const server = new McpServer(
-  { name: "pharos", version: "1.1.0" },
+  { name: "pharos", version: "1.1.1" },
   {
     instructions: [
       "When asked to use Pharos, inspect the relevant screen, nearby components, design tokens and motion conventions first.",

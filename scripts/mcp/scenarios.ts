@@ -423,6 +423,28 @@ const accountRules: Rule[] = [
   },
 ];
 
+const recoverResults = plan(
+  ["empty-state", "search-filter"],
+  "The collection still has items. A selection has hidden them, so starting over would discard useful choices.",
+  "Name the active restriction and offer one action to remove only that filter. Preserve the other filters, sorting and layout. Return focus to a stable control and announce the new count. Check for loading errors and a genuinely empty collection first.",
+);
+
+// Index the whole interaction once. Either individual pattern can also match unrelated tasks.
+export const semanticScenarios = [
+  {
+    plan: recoverResults,
+    examples: [
+      "When I pick a genre with no matching items, help me see my other favorites again without resetting anything.",
+      "After choosing a category the shelf shows nothing. Help me get back to my saved records and keep my sort order.",
+      "Choosing another music category made my list disappear. How can I undo this choice?",
+      "The filtered view is blank and I want my results back without losing other filters or sort order.",
+      "I get no matches in this category. Let me undo just that choice.",
+      "After selecting a tag the inbox is blank. Bring my emails back without resetting everything.",
+      "Choosing a size hides all products. Let me change the size and keep the rest of the search.",
+    ],
+  },
+];
+
 const controlRules: Rule[] = [
   {
     when: [
@@ -450,6 +472,10 @@ const controlRules: Rule[] = [
       "Frequent users can reach a page or action without finding it in navigation.",
       "Show recent items before typing, group pages apart from actions, and support arrows and Enter. Offer a visible search button too.",
     ),
+  },
+  {
+    when: [has("filters?|filtering|filtered"), has("no (?:results|matches)|zero results|nothing matches")],
+    plan: recoverResults,
   },
   {
     when: [has("filter(?:s|ing)?"), has("tables?|records?|rows?|columns?")],

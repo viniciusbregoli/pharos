@@ -7,10 +7,11 @@ import type { Match } from "./semantic.ts";
 export function ranked(query: string, area: Entry["area"] | "examples" | undefined, matches?: Match[], memory?: Memory) {
   const scores = new Map<string, number>();
   const normalized = query.trim().toLowerCase();
-  for (const { id, score } of matches ?? []) {
+  for (const { id, score, plan } of matches ?? []) {
     if (score < 0.42) break;
     if (area === "examples" ? !examples.has(id) : area && pattern(id).area !== area) continue;
-    scores.set(id, score);
+    // A confident interaction match should beat an incidental word in a longer request.
+    scores.set(id, plan ? Math.max(score, 0.75) : score);
   }
   for (const [i, { id, name, aka }] of search(query, area).entries()) {
     const exact = [id, name, ...aka].some(term => term.toLowerCase() === normalized);
