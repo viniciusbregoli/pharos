@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { ArrowDownWideNarrow, Check, ChevronDown, CircleHelp, Heart, LayoutGrid, List, Pencil, Plus, RotateCcw, Search, Shuffle, Trash2, X } from "lucide-react";
-import { Dialog } from "radix-ui";
+import { AlertDialog, Dialog } from "radix-ui";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { Sleeve } from "./artwork";
-import { genres, orders, originals, readShelf, selectAlbums, type Album, type Genre, type Order } from "./records";
+import { genres, hasEdits, orders, originals, readShelf, selectAlbums, type Album, type Genre, type Order } from "./records";
 
 type Overlay = "commands" | "help" | "detail" | "edit" | "add" | "reset";
 type Notice = { message: string; undo?: () => void };
@@ -16,8 +17,20 @@ function initialAlbums() {
   try { return readShelf(localStorage.getItem(storage)); } catch { return originals; }
 }
 
+function changeView(update: () => void, record?: HTMLElement | null) {
+  if (!document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    update();
+    return;
+  }
+  // Only the originating record participates, even when several records share a design.
+  record?.setAttribute("data-origin", "");
+  const transition = document.startViewTransition(() => flushSync(update));
+  transition.finished.then(() => record?.removeAttribute("data-origin"));
+}
+
 function Editor({ initial, save }: { initial: Album; save: (album: Album) => void }) {
-  const [cover, setCover] = useState(initial.cover);
+  const [preview, setPreview] = useState(initial);
+  const { cover } = preview;
   return (
     <form className="editor" onSubmit={(ev) => {
       ev.preventDefault();
@@ -25,23 +38,29 @@ function Editor({ initial, save }: { initial: Album; save: (album: Album) => voi
       save({ ...initial, title: String(data.get("title")).trim(), artist: String(data.get("artist")).trim(),
         genre: data.get("genre") as Genre, year: Number(data.get("year")), cover });
     }}>
-      <label>Record title<input name="title" required maxLength={70} pattern=".*\S.*" defaultValue={initial.title}/></label>
-      <label>Artist<input name="artist" required maxLength={70} pattern=".*\S.*" defaultValue={initial.artist}/></label>
-      <div className="pair">
-        <label>Release year<input name="year" type="number" required min="1900" max={maxYear} defaultValue={initial.year}/></label>
-        <label>Genre<select name="genre" defaultValue={initial.genre}>{genres.map((g) => <option key={g}>{g}</option>)}</select></label>
-      </div>
-      <fieldset>
-        <legend>Cover design</legend>
-        <div className="designs">
-          {originals.map((design) => (
-            <button key={design.cover} type="button" aria-label={"Design " + (design.cover + 1)} aria-pressed={design.cover === cover} onClick={() => setCover(design.cover)}>
-              <Sleeve album={design}/>
-              {design.cover === cover && <Check size={18}/>}
-            </button>
-          ))}
+      {initial.id && <div className="edit-heading"><Sleeve album={preview}/><Dialog.Title>Edit record</Dialog.Title></div>}
+      <div className="fields">
+        <label>Record title<input name="title" required maxLength={70} pattern=".*\S.*" defaultValue={initial.title}
+          onChange={(e) => setPreview({ ...preview, title: e.target.value })}/></label>
+        <label>Artist<input name="artist" required maxLength={70} pattern=".*\S.*" defaultValue={initial.artist}
+          onChange={(e) => setPreview({ ...preview, artist: e.target.value })}/></label>
+        <div className="pair">
+          <label>Release year<input name="year" type="number" required min="1900" max={maxYear} defaultValue={initial.year}/></label>
+          <label>Genre<select name="genre" defaultValue={initial.genre}>{genres.map((g) => <option key={g}>{g}</option>)}</select></label>
         </div>
-      </fieldset>
+        <fieldset>
+          <legend>Cover design</legend>
+          <input type="hidden" name="cover" value={cover}/>
+          <div className="designs">
+            {originals.map((design) => (
+              <button key={design.cover} type="button" aria-label={"Design " + (design.cover + 1)} aria-pressed={design.cover === cover} onClick={() => setPreview({ ...preview, cover: design.cover })}>
+                <Sleeve album={design}/>
+                {design.cover === cover && <Check size={18}/>}
+              </button>
+            ))}
+          </div>
+        </fieldset>
+      </div>
       <div className="actions">
         <Dialog.Close className="btn">Cancel</Dialog.Close>
         <button className="btn primary">{initial.id ? "Save changes" : "Add record"}</button>
@@ -57,11 +76,13 @@ function App() {
   const [order, setOrder] = useState<Order>(orders[0]);
   const [list, setList] = useState(false);
   const [modal, setModal] = useState<Overlay | null>(null);
+  const [confirmDiscard, setConfirmDiscard] = useState(false);
   const [id, setId] = useState("");
   const [notice, setNotice] = useState<Notice>();
   const [paused, setPaused] = useState(false);
   const [volatile, setVolatile] = useState(false);
   const returnTo = useRef<HTMLElement | null>(null);
+  const resumeEdit = useRef<HTMLElement | null>(null);
   const panel = useRef<HTMLDivElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
   const selected = albums.find((album) => album.id === id);
@@ -81,9 +102,25 @@ function App() {
     if (!modal) returnTo.current = document.activeElement as HTMLElement;
     setModal(next);
   }
-  function open(album: Album) {
-    setId(album.id);
-    show("detail");
+  function open(album: Album, record?: HTMLElement) {
+    const reveal = () => {
+      setId(album.id);
+      show("detail");
+      if (record) returnTo.current = record;
+    };
+    if (record) changeView(reveal, record);
+    else reveal();
+  }
+  function dismiss() {
+    const form = panel.current?.querySelector("form");
+    if (modal === "edit" && selected && form && hasEdits(selected, new FormData(form))) {
+      resumeEdit.current = panel.current?.querySelector(":focus") ?? form.querySelector("input");
+      setConfirmDiscard(true);
+    } else if (modal === "detail" && returnTo.current?.id === "album-" + id) {
+      changeView(() => setModal(null), returnTo.current);
+    } else {
+      setModal(null);
+    }
   }
   function random() {
     if (records.length) open(records[Math.floor(Math.random() * records.length)]);
@@ -131,6 +168,24 @@ function App() {
     if (modal) panel.current?.querySelector<HTMLElement>("input,button")?.focus({ preventScroll: true });
   }, [modal]);
 
+  useLayoutEffect(() => {
+    const viewport = window.visualViewport;
+    const sheet = panel.current;
+    if (!viewport || !sheet || modal !== "edit") return;
+    // A soft keyboard can shrink and pan the visual viewport without resizing the layout.
+    const fit = () => {
+      sheet.style.setProperty("--visible-height", viewport.height + "px");
+      sheet.style.setProperty("--keyboard", window.innerHeight - viewport.height - viewport.offsetTop + "px");
+    };
+    fit();
+    viewport.addEventListener("resize", fit);
+    viewport.addEventListener("scroll", fit);
+    return () => {
+      viewport.removeEventListener("resize", fit);
+      viewport.removeEventListener("scroll", fit);
+    };
+  }, [modal]);
+
   useEffect(() => {
     const onKey = (ev: KeyboardEvent) => {
       if (modal || ev.defaultPrevented || ev.repeat || ev.altKey) return;
@@ -166,7 +221,7 @@ function App() {
     ["Reset sample collection", () => show("reset")],
   ];
   if (records.length) actions.unshift(["Pick a random record", random]);
-  const heading = modal === "detail" ? selected?.title : modal === "edit" ? "Edit record" : modal === "add" ? "Add record"
+  const heading = modal === "detail" ? selected?.title : modal === "add" ? "Add record"
     : modal === "help" ? "Keyboard shortcuts" : modal === "reset" ? "Reset collection?" : "Search and commands";
 
   return (
@@ -215,7 +270,8 @@ function App() {
         <ul className={list ? "records rows" : "records grid-view"}>
           {records.map((album) => (
             <li key={album.id}>
-              <button id={"album-" + album.id} className="record" onClick={() => open(album)}>
+              <button id={"album-" + album.id} className="record" onClick={(e) => open(album, e.currentTarget)}
+                data-selected={(modal === "detail" || modal === "edit") && selected === album || undefined}>
                 <Sleeve album={album}/>
                 <span className="caption-text">
                   <strong>{album.title}</strong>
@@ -240,7 +296,7 @@ function App() {
         )}
         <footer><button onClick={() => show("help")}><kbd>?</kbd> Keyboard shortcuts</button><button onClick={() => show("reset")}><RotateCcw size={14}/> Reset demo</button></footer>
       </main>
-      <Dialog.Root open={!!modal} onOpenChange={(value) => { if (!value) setModal(null); }}>
+      <Dialog.Root open={!!modal} onOpenChange={(value) => { if (!value) dismiss(); }}>
         <Dialog.Portal>
           <Dialog.Overlay className="veil"/>
           <Dialog.Content ref={panel} aria-describedby={undefined} className={"panel " + modal}
@@ -249,12 +305,15 @@ function App() {
               const prev = returnTo.current;
               (prev?.isConnected && prev !== document.body ? prev : title.current)?.focus({ preventScroll: true });
             }}>
-            <Dialog.Title className={modal === "commands" ? "sr-only" : ""}>{heading}</Dialog.Title>
+            {modal !== "edit" && modal !== "detail" && <Dialog.Title className={modal === "commands" ? "sr-only" : ""}>{heading}</Dialog.Title>}
             {modal === "detail" && selected && <>
-              <p>{selected.artist} · {selected.year} · {selected.genre}</p>
-              <Sleeve album={selected}/>
+              <div className="record-info">
+                <Sleeve album={selected}/>
+                <Dialog.Title>{heading}</Dialog.Title>
+                <p>{selected.artist} · {selected.year} · {selected.genre}</p>
+              </div>
               <div className="actions">
-                <button className="btn primary" onClick={() => show("edit")}><Pencil size={16}/>Edit record</button>
+                <button className="btn primary" onClick={() => changeView(() => show("edit"))}><Pencil size={16}/>Edit record</button>
                 <button className="btn" onClick={() => favorite(selected)} aria-pressed={selected.favorite}>
                   <Heart size={16} fill={selected.favorite ? "currentColor" : "none"}/>{selected.favorite ? "Saved" : "Favorite"}
                 </button>
@@ -287,6 +346,22 @@ function App() {
               <div className="actions"><Dialog.Close className="btn">Cancel</Dialog.Close><button className="btn primary" onClick={reset}>Reset collection</button></div>
             </>}
             <Dialog.Close className="close icon" aria-label="Close"><X size={19}/></Dialog.Close>
+            {modal === "edit" && <AlertDialog.Root open={confirmDiscard} onOpenChange={setConfirmDiscard}>
+              <AlertDialog.Portal>
+                <AlertDialog.Overlay className="veil"/>
+                <AlertDialog.Content className="panel discard" onCloseAutoFocus={(e) => {
+                  e.preventDefault();
+                  resumeEdit.current?.focus();
+                }}>
+                  <AlertDialog.Title>Discard changes?</AlertDialog.Title>
+                  <AlertDialog.Description>Your edits to {selected?.title} will be lost.</AlertDialog.Description>
+                  <div className="actions">
+                    <AlertDialog.Cancel className="btn">Keep editing</AlertDialog.Cancel>
+                    <AlertDialog.Action className="btn primary" onClick={() => setModal(null)}>Discard changes</AlertDialog.Action>
+                  </div>
+                </AlertDialog.Content>
+              </AlertDialog.Portal>
+            </AlertDialog.Root>}
           </Dialog.Content>
         </Dialog.Portal>
       </Dialog.Root>
