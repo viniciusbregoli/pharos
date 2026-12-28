@@ -3,6 +3,7 @@ import { recipes } from "../../src/recipes.ts";
 import { createSearch } from "../../src/search.ts";
 import type { Knobs } from "../../src/types.ts";
 import { pattern, settingsFor } from "./catalog.ts";
+import { scenarioFor } from "./scenarios.ts";
 import { starters, type Plan } from "./starters.ts";
 
 const projects = recipes.map(({ id }) => id);
@@ -14,6 +15,8 @@ const matchIntent = createSearch(
 );
 
 function selectPlan(goal: string, mobile: boolean, project?: string): Plan | undefined {
+  const scenario = scenarioFor(goal, mobile);
+  if (scenario) return scenario;
   const kind = projects.find((id) => id !== "mobile" && starters[id].match.test(goal));
   if (kind) return starters[kind];
 
