@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
+import { noticeDelay, saveShelf } from "./feedback";
 import { ArrowDownWideNarrow, Check, ChevronDown, CircleHelp, Heart, LayoutGrid, List, Pencil, Plus, RotateCcw, Search, Shuffle, Trash2, X } from "lucide-react";
 import { AlertDialog, Dialog } from "radix-ui";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
@@ -68,7 +69,8 @@ function App() {
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   const [id, setId] = useState("");
   const [notice, setNotice] = useState<Notice>();
-  const [paused, setPaused] = useState(false);
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
   const [volatile, setVolatile] = useState(false);
   const returnTo = useRef<HTMLElement | null>(null);
   const resumeEdit = useRef<HTMLElement | null>(null);
@@ -78,14 +80,20 @@ function App() {
   const records = selectAlbums(albums, favorites, genre, order);
 
   useEffect(() => {
-    try { localStorage.setItem(storage, JSON.stringify(albums)); } catch { setVolatile(true); }
+    setVolatile(!saveShelf(() => localStorage.setItem(storage, JSON.stringify(albums))));
   }, [albums]);
 
   useEffect(() => {
-    if (!notice || paused || modal) return;
-    const timer = setTimeout(() => setNotice(undefined), notice.undo ? 9000 : 3000);
+    if (!notice || modal) {
+      setHovered(false);
+      setFocused(false);
+      return;
+    }
+    const delay = noticeDelay(!!notice.undo, hovered, focused);
+    if (delay === undefined) return;
+    const timer = setTimeout(() => setNotice(undefined), delay);
     return () => clearTimeout(timer);
-  }, [notice, paused, modal]);
+  }, [notice, hovered, focused, modal]);
 
   function show(next: Overlay) {
     if (!modal) returnTo.current = document.activeElement as HTMLElement;
@@ -362,8 +370,8 @@ function App() {
         </Dialog.Portal>
       </Dialog.Root>
       {notice && !modal && (
-        <div className="notice" role="status" onPointerEnter={() => setPaused(true)} onPointerLeave={() => setPaused(false)}
-          onFocus={() => setPaused(true)} onBlur={() => setPaused(false)}>
+        <div className="notice" role="status" onPointerEnter={() => setHovered(true)} onPointerLeave={() => setHovered(false)}
+          onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}>
           {notice.message}
           {notice.undo && <button onClick={notice.undo}>Undo <kbd>U</kbd></button>}
           <button aria-label="Dismiss" onClick={() => setNotice(undefined)}><X size={16}/></button>

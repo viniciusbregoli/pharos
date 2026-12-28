@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Separator } from "@/components/ui/separator";
 import { byId } from "./entries";
+import { examples } from "./examples";
 import { AREAS, briefText, installCommand, type Brief } from "./brief";
 import { Demo, Thumbnail } from "./preview";
 import { defaults } from "./player";
@@ -151,6 +152,8 @@ export function Detail({ entry, brief, save, open }: Props & { entry: Entry }) {
   const settings = (k: Knobs) => ({ ...brief.settings, [entry.id]: k });
   const commands = entry.setup ?? (entry.shadcn ? [installCommand([entry])] : []);
   const prompt = entry.prompt(knobs);
+  const example = examples.get(entry.id);
+  const links = entry.links?.filter(([, url]) => url !== example?.url) ?? [];
   return (
     <div className="space-y-5">
       <div>
@@ -172,7 +175,19 @@ export function Detail({ entry, brief, save, open }: Props & { entry: Entry }) {
           <p>{entry.build}</p>
         </Section>
       )}
-      {entry.links && (
+      {example && (
+        <section className="space-y-2 rounded-xl border p-4 text-sm">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3>21st.dev example</h3>
+            <a className="reference" href={example.url} target="_blank" rel="noopener noreferrer">
+              {example.author} <ExternalLink className="inline size-3" />
+            </a>
+          </div>
+          <p>{example.note}</p>
+          <CopyButton small label="Copy for agent" text={`Use Pharos get_pattern for ${entry.id}. Study the example by ${example.author} at ${example.url}. ${example.note} Reuse the project's components and tokens. Show before and after when editing an existing component.`} />
+        </section>
+      )}
+      {(links.length > 0 || commands.length > 0) && (
         <Section heading={entry.area === "library" ? "Get started" : commands.length ? "Install" : "Examples"}>
           {commands.map((cmd) => (
             <div key={cmd} className="flex items-center justify-between gap-2 rounded-lg bg-muted p-2 pl-3">
@@ -180,7 +195,7 @@ export function Detail({ entry, brief, save, open }: Props & { entry: Entry }) {
               <CopyButton small text={cmd} label="Copy" />
             </div>
           ))}
-          {entry.links.map(([label, url]) => (
+          {links.map(([label, url]) => (
             <a className="reference block text-sm" href={url} key={url} target="_blank" rel="noopener noreferrer">
               {label} <ExternalLink className="inline size-3" />
             </a>
