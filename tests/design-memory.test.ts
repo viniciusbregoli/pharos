@@ -132,3 +132,53 @@ test("project motion choices take priority over conflicting demo prompts", () =>
   expect(detail.candidates?.some(c => byId.get(c.id)?.area === "ui")).toBe(false);
   expect(detail.picks?.[0].pairsWith).not.toContain("fade-through");
 });
+
+const filteredShelf = [
+  "When I'm looking through my favorite records and pick a genre with nothing in it, the shelf looks broken. Help me get back to records I can see without wiping out my other choices.",
+  "I picked Ambient in Favorites and now there’s nothing on my shelf. How can I see my saved albums again and keep the way I had them sorted?",
+];
+
+test.skipIf(!Bun.file(indexFile).size)("filtered collections resolve from natural descriptions before app defaults", async () => {
+  for (const goal of [
+    ...filteredShelf,
+    "My favorite records disappeared when I chose a different musical style",
+    "Picking a size leaves the shopping page blank. I want to see my choices again.",
+    "When I choose a label in my starred emails the inbox is empty. Help me back out without starting over.",
+  ]) {
+    const matches = await semantic(goal);
+    const ids = ["empty-state", "search-filter"];
+    expect(ranked(goal, undefined, matches).slice(0, 2).map(e => e.id).sort()).toEqual(ids);
+    for (const project of [undefined, "app"]) for (const mobile of [true, false]) {
+      const result = recommend({ goal, existingComponent: true, project, mobile }, matches);
+      expect(result.picks?.map(p => p.id)).toEqual(ids);
+      expect(result.apply).toContain("remove only that filter");
+      expect(result.capture).toContain("Before editing");
+    }
+  }
+});
+
+test.skipIf(!Bun.file(indexFile).size)("other reasons for missing records do not suggest clearing filters", async () => {
+  for (const goal of [
+    "My favorites are missing because the server could not load my collection",
+    "I accidentally deleted my favorite record. Bring it back",
+    "Sort my favorite albums by artist",
+    "My library has no favorites yet, how do I add my first one?",
+    "Add a genre picker to my record collection",
+  ]) {
+    const matches = await semantic(goal);
+    expect(matches).toBeDefined();
+    expect(recommend({ goal }, matches).picks?.some(p => p.id === "search-filter") ?? false).toBe(false);
+  }
+});
+
+test("a matching interaction respects project feedback, explicit actions and search scope", () => {
+  const plan = recommend({ goal: "No results after filtering" });
+  expect(plan.picks?.map(p => p.id)).toEqual(["empty-state", "search-filter"]);
+  const interaction = { picks: ["empty-state", "search-filter"], rationale: "No matches", apply: "Clear one filter" };
+  const matches = interaction.picks.map(id => ({ id, score: 0.65, plan: interaction }));
+  const memory = { profile: {}, ratings: { "empty-state": "rejected" } } as const;
+  expect(recommend({ goal: filteredShelf[0], project: "app" }, matches, memory).picks?.map(p => p.id)).toEqual(["search-filter"]);
+  expect(ranked(filteredShelf[0], undefined, matches, memory).map(e => e.id)).toEqual(["search-filter"]);
+  expect(ranked(filteredShelf[0], "game", matches)).toEqual([]);
+  expect(recommend({ goal: "Upload an image and preview it" }, matches).picks?.map(p => p.id)).toEqual(["file-upload"]);
+});
