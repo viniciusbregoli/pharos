@@ -1,9 +1,9 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { ArrowDownWideNarrow, Check, ChevronDown, CircleHelp, Heart, LayoutGrid, List, Pencil, Plus, RotateCcw, Search, Shuffle, Trash2, X } from "lucide-react";
 import { AlertDialog, Dialog } from "radix-ui";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
+import { changeView, exitSheet } from "./motion";
 import { Sleeve } from "./artwork";
 import { genres, hasEdits, orders, originals, readShelf, selectAlbums, type Album, type Genre, type Order } from "./records";
 
@@ -15,17 +15,6 @@ const maxYear = new Date().getFullYear() + 1;
 
 function initialAlbums() {
   try { return readShelf(localStorage.getItem(storage)); } catch { return originals; }
-}
-
-function changeView(update: () => void, record?: HTMLElement | null) {
-  if (!document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    update();
-    return;
-  }
-  // Only the originating record participates, even when several records share a design.
-  record?.setAttribute("data-origin", "");
-  const transition = document.startViewTransition(() => flushSync(update));
-  transition.finished.then(() => record?.removeAttribute("data-origin"));
 }
 
 function Editor({ initial, save }: { initial: Album; save: (album: Album) => void }) {
@@ -111,15 +100,22 @@ function App() {
     if (record) changeView(reveal, record);
     else reveal();
   }
+  function closeSheet(finish = () => setModal(null), origin = returnTo.current) {
+    const sheet = panel.current;
+    if (!sheet || !sheet.matches(".detail,.edit,.add") || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      finish();
+      return;
+    }
+    const record = modal !== "add" && origin?.id === "album-" + id ? origin : null;
+    exitSheet(sheet, finish, record);
+  }
   function dismiss() {
     const form = panel.current?.querySelector("form");
     if (modal === "edit" && selected && form && hasEdits(selected, new FormData(form))) {
       resumeEdit.current = panel.current?.querySelector(":focus") ?? form.querySelector("input");
       setConfirmDiscard(true);
-    } else if (modal === "detail" && returnTo.current?.id === "album-" + id) {
-      changeView(() => setModal(null), returnTo.current);
     } else {
-      setModal(null);
+      closeSheet();
     }
   }
   function random() {
@@ -317,12 +313,12 @@ function App() {
                 <button className="btn" onClick={() => favorite(selected)} aria-pressed={selected.favorite}>
                   <Heart size={16} fill={selected.favorite ? "currentColor" : "none"}/>{selected.favorite ? "Saved" : "Favorite"}
                 </button>
-                <button className="icon remove" aria-label="Remove record" onClick={() => remove(selected)}><Trash2 size={18}/></button>
+                <button className="icon remove" aria-label="Remove record" onClick={() => closeSheet(() => remove(selected), null)}><Trash2 size={18}/></button>
               </div>
             </>}
             {(modal === "add" || modal === "edit") && <Editor initial={modal === "edit" && selected ? selected : {
               id: "", artist: "", title: "", genre: genre === "All" ? "Jazz" : genre, year: new Date().getFullYear(), favorite: false, cover: 0,
-            }} save={save}/>}
+            }} save={(album) => closeSheet(() => save(album))}/>}
             {modal === "commands" && <Command>
               <CommandInput placeholder="Search title, artist or action…"/>
               <CommandList>
@@ -357,7 +353,7 @@ function App() {
                   <AlertDialog.Description>Your edits to {selected?.title} will be lost.</AlertDialog.Description>
                   <div className="actions">
                     <AlertDialog.Cancel className="btn">Keep editing</AlertDialog.Cancel>
-                    <AlertDialog.Action className="btn primary" onClick={() => setModal(null)}>Discard changes</AlertDialog.Action>
+                    <AlertDialog.Action className="btn primary" onClick={() => closeSheet()}>Discard changes</AlertDialog.Action>
                   </div>
                 </AlertDialog.Content>
               </AlertDialog.Portal>

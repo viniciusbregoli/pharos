@@ -222,13 +222,19 @@ footer button { gap: 8px; }
   ::view-transition-group(root) { animation-duration: 160ms; }
   ::view-transition-group(sheet) { animation-duration: 260ms; }
   ::view-transition-new(sheet):only-child { animation: slide-in 260ms cubic-bezier(.32,.72,0,1); }
-  ::view-transition-old(sheet):only-child { animation: slide-in 200ms ease-in reverse; }
+  /* Hold the sheet offscreen until the longer sleeve transition finishes. */
+  ::view-transition-old(sheet):only-child { animation: slide-out 240ms ease-in-out both; }
   ::view-transition-group(sleeve) { z-index: 1; animation-duration: 420ms; animation-timing-function: ease-in-out; }
   @supports not (view-transition-name: sleeve) {
     .panel.detail[data-state=open] { animation: slide-in 260ms cubic-bezier(.32,.72,0,1); }
   }
+  .panel[data-state=open][data-closing] { animation: slide-out 240ms ease-in-out both; pointer-events: none; }
+  .veil:has(+ [data-closing]) { animation: fade-out 240ms ease-out both; }
+  @keyframes fade-out { to { opacity: 0; } }
   .notice { animation: appear 160ms ease-out; }
   @keyframes appear { from { opacity: 0; scale: .98; } }
-  @keyframes slide-in { from { transform: translateX(100%); } }
-  @media (max-width: 760px) { @keyframes slide-in { from { transform: translateY(100%); } } }
+  :root { --sheet-offset: translateX(100%); }
+  @media (max-width: 760px) { :root { --sheet-offset: translateY(100%); } }
+  @keyframes slide-in { from { transform: var(--sheet-offset); } }
+  @keyframes slide-out { 75% { opacity: 1; } to { transform: var(--sheet-offset); opacity: 0; } }
 }
