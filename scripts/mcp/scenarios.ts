@@ -735,3 +735,17 @@ export function scenarioFor(goal: string, mobile: boolean): Plan | undefined {
   const rule = ruleFor(text);
   return rule && ((mobile && rule.mobile) || rule.plan);
 }
+
+// Mobile variants are separate plans. A desktop editor and its phone substitute are alternatives.
+export function pairings(mobile: boolean) {
+  const pairs = new Map<string, Set<string>>();
+  for (const rule of rules) {
+    const { picks } = (mobile && rule.mobile) || rule.plan;
+    for (const id of picks) {
+      const partners = pairs.get(id) ?? new Set<string>();
+      for (const other of picks) if (other !== id) partners.add(other);
+      pairs.set(id, partners);
+    }
+  }
+  return pairs;
+}

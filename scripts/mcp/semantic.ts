@@ -3,15 +3,17 @@ import { join } from "node:path";
 import { entries } from "../../src/entries/index.ts";
 import { examples } from "../../src/examples.ts";
 import { home } from "./home.ts";
+import { cues } from "./graph.ts";
 
 export const modelDir = join(home, "minilm-v1");
 export const revision = "751bff37182d3f1213fa05d7196b954e230abad9";
 const dimensions = 384;
 
 // Match a short description independently of the longer definition and implementation notes.
-const documents = entries.flatMap(({ id, name, aka, say, is }) => {
+const documents = entries.flatMap(entry => {
+  const { id, name, aka, say, is } = entry;
   const example = examples.get(id);
-  const texts = [[name, ...aka, is].join(". "), ...say];
+  const texts = [[name, ...aka, is].join(". "), ...say, ...cues(entry)];
   if (example) texts.push(name + ". " + example.note);
   return texts.map(text => ({ id, text }));
 });

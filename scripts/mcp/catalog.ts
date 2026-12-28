@@ -1,10 +1,11 @@
 import { existsSync } from "node:fs";
-import { homedir } from "node:os";
 import { join } from "node:path";
 import { byId, entries } from "../../src/entries/index.ts";
 import { examples, searchExamples } from "../../src/examples.ts";
 import { defaults } from "../../src/player.ts";
 import { createSearch } from "../../src/search.ts";
+import { relations } from "./graph.ts";
+import { home } from "./home.ts";
 import type { Entry, Knobs } from "../../src/types.ts";
 
 const indexes = new Map<Entry["area"] | undefined, (query: string) => Entry[]>();
@@ -33,7 +34,7 @@ export function summary({ id, name, area, is }: Entry) {
 function exampleFor(id: string) {
   const example = examples.get(id);
   if (!example) return;
-  const path = join(homedir(), ".local", "share", "pharos-mcp", "examples", id + ".tsx.txt");
+  const path = join(home, "examples", id + ".tsx.txt");
   return {
     ...example,
     localSource: existsSync(path) ? path : undefined,
@@ -57,7 +58,7 @@ export function settingsFor(entry: Entry, overrides: Knobs = {}) {
   return settings;
 }
 
-export function detail(id: string, overrides?: Knobs) {
+export function detail(id: string, overrides?: Knobs, mobile = false) {
   const entry = pattern(id);
   const settings = settingsFor(entry, overrides);
   return {
@@ -69,6 +70,7 @@ export function detail(id: string, overrides?: Knobs) {
     settings,
     shadcn: entry.shadcn,
     steps: entry.steps,
+    ...relations(entry, mobile),
     alternatives: entry.near.map(([id, difference]) => ({ id, difference })),
     references: entry.links?.map(([label, url]) => ({ label, url })),
   };
