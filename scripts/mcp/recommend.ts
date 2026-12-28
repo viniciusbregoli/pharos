@@ -4,6 +4,7 @@ import { createSearch } from "../../src/search.ts";
 import type { Knobs } from "../../src/types.ts";
 import { pattern, settingsFor } from "./catalog.ts";
 import { scenarioFor } from "./scenarios.ts";
+import { captureGuide } from "./compare.ts";
 import { starters, type Plan } from "./starters.ts";
 
 const projects = recipes.map(({ id }) => id);
@@ -34,6 +35,7 @@ export type Request = {
   goal: string;
   project?: string;
   mobile?: boolean;
+  existingComponent?: boolean;
   reducedMotion?: boolean;
   installedShadcn?: string[];
   settings?: Record<string, Knobs>;
@@ -44,12 +46,14 @@ const functionalMotion = new Set(["bottom-sheet", "toast-stack", "accordion", "c
 const decorativeGameEffects = new Set(["screen-shake", "particle-burst", "hit-flash", "wind-sway", "afterimage", "ribbon-trail"]);
 const motionPreference = /\b(reduced motion|(?:no|without|avoid|disable) (?:motion|animations?))\b/;
 
-export function recommend({ goal, project, mobile, reducedMotion, installedShadcn, settings }: Request) {
+export function recommend({ goal, project, mobile, existingComponent, reducedMotion, installedShadcn, settings }: Request) {
   const text = goal.toLowerCase().replace(/[-_]/g, " ");
+  const comparison = existingComponent ?? /\b(existing|before and after|redesign|restyle)\b/.test(text);
+  const capture = comparison ? captureGuide : undefined;
   const onPhone = mobile ?? (project === "mobile" || starters.mobile.match.test(text));
   const reduced = reducedMotion || motionPreference.test(text);
   const plan = selectPlan(text.replace(motionPreference, " "), onPhone, project);
-  if (!plan) return { status: "needs_context", next: "Inspect the current screen and retry with the main user action or a project type. Ask the user only if the target is still unclear." };
+  if (!plan) return { status: "needs_context", capture, next: "Inspect the current screen and retry with the main user action or a project type. Ask the user only if the target is still unclear." };
 
   const candidates = plan.picks.map(pattern);
   const game = candidates.some((entry) => entry.area === "game");
@@ -68,6 +72,7 @@ export function recommend({ goal, project, mobile, reducedMotion, installedShadc
     .filter((name) => !installedShadcn.includes(name));
   return {
     status: "recommended",
+    capture,
     rationale: selected.length ? plan.rationale : "The matched effect conflicts with reduced motion.",
     apply: selected.length ? plan.apply : "Keep the layout still. Show the result immediately with a persistent label or a change in emphasis.",
     picks,
