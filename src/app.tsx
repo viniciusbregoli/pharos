@@ -7,6 +7,7 @@ import {
   ChevronsUpDown,
   CircleHelp,
   ClipboardList,
+  Code2,
   Columns2,
   Gamepad2,
   Layers,
@@ -27,6 +28,7 @@ import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Command, CommandInput, CommandList, CommandGroup, CommandItem, CommandEmpty } from "@/components/ui/command";
 import { byId, entries } from "./entries";
+import { examples, searchExamples } from "./examples";
 import { createSearch } from "./search";
 import { startFrom, type Brief } from "./brief";
 import { recipes } from "./recipes";
@@ -45,14 +47,16 @@ const sections = [
   ["style", "Visual styles", Palette],
   ["type", "Type & layout", Type],
   ["compare", "Before & after", Columns2],
+  ["examples", "21st.dev", Code2],
   ["library", "Libraries", BookOpen],
   ["prompt", "Prompts", Sparkles],
 ] as const;
 type Area = (typeof sections)[number][0];
 const search = createSearch(entries);
+const findExamples = searchExamples(entries);
 const searchFixes = createSearch(fixes.map((f) => ({ ...f, aka: [], is: f.does, group: "", build: "" })));
 const count = (a: Area) =>
-  a === "all" ? entries.length : a === "prompt" ? fixes.length : entries.filter((e) => e.area === a).length;
+  a === "all" ? entries.length : a === "prompt" ? fixes.length : a === "examples" ? examples.size : entries.filter((e) => e.area === a).length;
 const wide = matchMedia("(min-width:68rem)");
 const shortcuts = [
   ["⌘ K", "Commands and terms"],
@@ -87,7 +91,8 @@ function App() {
   const detail = useRef<HTMLElement>(null);
   const shelf = useRef<HTMLElement>(null);
   const returnTo = useRef<HTMLElement | null>(null);
-  const results = useMemo(() => search(query).filter((e) => area === "all" || e.area === area), [area, query]);
+  const results = useMemo(() => area === "examples" ? findExamples(query) :
+    search(query).filter((e) => area === "all" || e.area === area), [area, query]);
   const prompts = useMemo(() => (area === "prompt" || area === "all" ? searchFixes(query) : []), [query, area]);
   const title = sections.find((s) => s[0] === area)![1];
   const selected = byId.get(id) ?? results[0];
@@ -347,7 +352,9 @@ function App() {
                           <Thumbnail entry={e} play={!paused} />
                         </div>
                         <strong className="mt-2.5 block leading-tight">{e.name}</strong>
-                        <span className="mt-1 block text-sm leading-snug text-muted-foreground">{e.say[0]}</span>
+                        <span className="mt-1 block text-sm leading-snug text-muted-foreground">
+                          {area === "examples" ? examples.get(e.id)?.author : e.say[0]}
+                        </span>
                       </a>
                     ))}
                   </div>

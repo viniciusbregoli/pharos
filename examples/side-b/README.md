@@ -27,6 +27,6 @@ Select **Reset demo** and confirm before a new test. This clears local edits to 
 | R | Pick a random visible record |
 | U | Undo a removal while the notification is visible |
 | ? | Keyboard shortcuts and reset |
-| Esc | Close a panel, dismiss a notification or clear a filter |
+| Esc | Close a panel. Outside form controls, dismiss a notification or clear the genre filter |
 
 Run `bun test tests/side-b.test.ts` for collection behavior and `bun run check` for type checking.

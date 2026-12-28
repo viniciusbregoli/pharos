@@ -11,7 +11,10 @@ export const move: Entry[] = [
     area: "ui",
     group,
     aka: ["Hero transition", "Container transform", "Magic move", "layoutId animation"],
-    say: ["the thumbnail grows into the full page", "the card I tapped becomes the next screen", "like opening an app from its icon"],
+    say: [
+      "the thumbnail grows into the full page", "the card I tapped becomes the next screen", "like opening an app from its icon",
+      "expand the album cover into a larger artwork preview", "open the image in a full screen viewer",
+    ],
     is: "One element exists on both screens and travels between them, changing size and position, so the eye never loses it.",
     build: "Motion's layoutId, the View Transitions API with view-transition-name, or Hero in Flutter.",
     prompt: (k) => `Use a shared element transition: the tapped thumbnail itself moves and grows into the header image of the detail view over ${k.dur}ms, ease-in-out, interpolating position, size and corner radius. The other thumbnails fade out. Going back reverses it to the same thumbnail.`,
