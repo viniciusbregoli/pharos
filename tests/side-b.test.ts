@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { originals, readShelf, selectAlbums } from "../examples/side-b/records.ts";
+import { hasEdits, originals, readShelf, selectAlbums } from "../examples/side-b/records.ts";
 
 test("Side B keeps the original order when switching sort and filter modes", () => {
   const snapshot = JSON.stringify(originals);
@@ -23,5 +23,19 @@ test("invalid storage falls back to the sample records", () => {
   for (const value of [null, "invalid", "{}", "[null]", JSON.stringify([originals[0], originals[0]]),
     JSON.stringify([{ ...originals[1], cover: 999 }]), JSON.stringify([{ ...originals[1], genre: "invalid" }])]) {
     expect(readShelf(value)).toEqual(originals);
+  }
+});
+
+test("dismissing a record checks every editable field against the saved version", () => {
+  const album = originals[0];
+  const data = new FormData();
+  for (const [key, value] of Object.entries(album)) data.set(key, String(value));
+  expect(hasEdits(album, data)).toBe(false);
+  for (const [key, value] of Object.entries({ title: "Second pressing", artist: " ", year: "", genre: "Soul", cover: "4" })) {
+    const saved = data.get(key)!;
+    data.set(key, value);
+    expect(hasEdits(album, data)).toBe(true);
+    data.set(key, saved);
+    expect(hasEdits(album, data)).toBe(false);
   }
 });
