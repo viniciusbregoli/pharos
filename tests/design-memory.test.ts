@@ -121,3 +121,14 @@ test("fresh MCP sessions share only explicit project decisions, with a model-fre
     await rm(home, { recursive: true, force: true });
   }
 });
+
+test("project motion choices take priority over conflicting demo prompts", () => {
+  const profile = { durationMs: 240, easing: "ease-out", detailTransition: "none" } as const;
+  const memory = { profile, ratings: {} };
+  const edit = recommend({ goal: "Edit an album from the grid", mobile: true }, [], memory);
+  expect(edit.picks?.find(p => p.id === "bottom-sheet")?.implementation).toContain("240ms ease-out");
+  const detail = recommend({ goal: "Artwork preview" }, matches, memory);
+  expect(detail.picks?.map(p => p.id)).toEqual(["scroll-restoration"]);
+  expect(detail.candidates?.some(c => byId.get(c.id)?.area === "ui")).toBe(false);
+  expect(detail.picks?.[0].pairsWith).not.toContain("fade-through");
+});
