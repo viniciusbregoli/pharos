@@ -23,6 +23,7 @@
     }
   },
   "include": [
+    "examples/side-b",
     "src",
     "scripts",
     "tests"
