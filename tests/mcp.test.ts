@@ -59,6 +59,37 @@ test("gallery detail keeps the grid visible on desktop and opens the selected th
   expect(gallery(full, true, true)).toEqual(["scroll-restoration"]);
 });
 
+test.each([
+  "Expand an album cover from a grid card into a larger artwork preview with a shared element transition.",
+  "Expand an album cover from a grid card into a larger artwork viewer with a shared element transition.",
+  "Open a vinyl record from its cover on a collection shelf to inspect its artwork and details, then return to the same place.",
+  "Expand a book cover into a larger preview.",
+  "Open a thumbnail and show a larger version.",
+  "The album art grows to fill the screen.",
+  "Tap a thumbnail to open a lightbox.",
+  "Artwork preview",
+  "Artwork viewer",
+])("recognizes an artwork transition in %s", (goal) => {
+  for (const mobile of [false, true]) {
+    const input = { goal, project: "app", mobile, existingComponent: true };
+    const result = recommend(input);
+    expect(result.picks?.map((p) => p.id)).toEqual(["shared-element", "scroll-restoration"]);
+    expect(result.capture).toContain("Before editing");
+    expect(recommend({ ...input, reducedMotion: true }).picks?.map((p) => p.id)).toEqual(["scroll-restoration"]);
+  }
+});
+
+test("preview wording keeps the subject and action in context", () => {
+  const ids = (goal: string) => recommend({ goal, project: "app" }).picks?.map((p) => p.id);
+  expect(ids("Upload an image and preview it")).toEqual(["file-upload"]);
+  expect(ids("An image gallery carousel with previews")).toContain("carousel");
+  expect(ids("Preview attack damage")).toEqual(["damage-preview"]);
+  expect(ids("Open order details from the table")).toEqual(["data-table", "side-sheet"]);
+  expect(ids("Open the artwork preview in a panel beside the grid")).toContain("resizable-panels");
+  expect(ids("Edit an album from the grid")).toEqual(ids("Edit a record from the grid"));
+  expect(ids("Edit a record in the grid with a live artwork preview")).toContain("form-field");
+});
+
 test("preserving filters on Back is a navigation task", () => {
   for (const mobile of [false, true]) {
     const goal = "Go back from a gallery detail view to the same thumbnail without losing scroll position, filters or keyboard focus.";
