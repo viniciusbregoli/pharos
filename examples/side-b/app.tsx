@@ -5,7 +5,7 @@ import { AlertDialog, Dialog } from "radix-ui";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { changeView, exitSheet } from "./motion";
 import { Sleeve } from "./artwork";
-import { genres, hasEdits, orders, originals, readShelf, selectAlbums, type Album, type Genre, type Order } from "./records";
+import { emptyShelf, genres, hasEdits, orders, originals, readShelf, selectAlbums, type Album, type Genre, type Order } from "./records";
 
 type Overlay = "commands" | "help" | "detail" | "edit" | "add" | "reset";
 type Notice = { message: string; undo?: () => void };
@@ -74,8 +74,10 @@ function App() {
   const resumeEdit = useRef<HTMLElement | null>(null);
   const panel = useRef<HTMLDivElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
+  const emptyAction = useRef<HTMLButtonElement>(null);
   const selected = albums.find((album) => album.id === id);
   const records = selectAlbums(albums, favorites, genre, order);
+  const empty = records.length ? null : emptyShelf(albums, favorites, genre);
 
   useEffect(() => {
     try { localStorage.setItem(storage, JSON.stringify(albums)); } catch { setVolatile(true); }
@@ -125,6 +127,13 @@ function App() {
     setFavorites(onlyFavorites);
     setGenre("All");
     setModal(null);
+  }
+  function recoverShelf() {
+    if (!empty) return;
+    if (empty.action === "add") return show("add");
+    if (empty.action === "browse") browse(false);
+    else setGenre("All");
+    title.current?.focus({ preventScroll: true });
   }
   function favorite(album: Album) {
     setAlbums(albums.map((item) => item.id === album.id ? { ...item, favorite: !item.favorite } : item));
@@ -201,8 +210,11 @@ function App() {
         case "u": notice?.undo?.(); break;
         case "escape":
           if (notice) setNotice(undefined);
-          else if (genre !== "All") setGenre("All");
-          else browse(false);
+          else {
+            if (genre !== "All") setGenre("All");
+            else browse(false);
+            if (ev.target === emptyAction.current) title.current?.focus({ preventScroll: true });
+          }
       }
     };
     window.addEventListener("keydown", onKey);
@@ -281,12 +293,13 @@ function App() {
             </li>
           ))}
         </ul>
-        {!records.length && (
+        {empty && (
           <div className="empty">
-            <h2>{genre !== "All" ? "No matches in " + genre : favorites ? "No favorites yet" : "Your shelf is empty"}</h2>
-            <p>{genre !== "All" ? "Try a different genre." : favorites ? "Use the heart beside a record to save it here." : "Add a record to start your collection."}</p>
-            <button className="btn" onClick={() => genre !== "All" ? setGenre("All") : favorites ? browse(false) : show("add")}>
-              {genre !== "All" ? "Clear filter" : favorites ? "Browse collection" : "Add a record"}
+            <h2>{empty.heading}</h2>
+            <p>{empty.message}</p>
+            <button ref={emptyAction} className="btn" onClick={recoverShelf}>
+              {favorites && empty.action === "clearGenre" && <Heart size={16} fill="currentColor" className="text-primary"/>}
+              {empty.label}
             </button>
           </div>
         )}
