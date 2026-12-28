@@ -43,11 +43,13 @@ For consistent results, pass the same `settings` to `recommend` across related s
 
 ### Local semantic search
 
-Run `bun run setup:semantic` once after installing dependencies. This downloads a pinned [MiniLM model and tokenizer](https://huggingface.co/Xenova/all-MiniLM-L6-v2), checks their SHA-256 digests, installs ONNX Runtime locally and indexes catalog descriptions, examples of user wording and public 21st.dev notes. Repeat after catalog changes and restart the server. Private component source stays outside the index.
+Run `bun run setup:semantic` once after installing dependencies. This downloads a pinned [MiniLM model and tokenizer](https://huggingface.co/Xenova/all-MiniLM-L6-v2), checks their SHA-256 digests, installs ONNX Runtime locally and indexes catalog descriptions, examples of user wording and public 21st.dev notes. Repeat after catalog or interaction example changes and restart the server. Private component source stays outside the index.
 
 Pharos runs over stdio. Queries stay local and need no API key. The `retrieval` field reports the active mode. Missing, outdated or unsupported model installations fall back to keyword search and curated plans. Search combines exact names, word matches and semantic similarity. Recommendations retain curated plans for known actions and use semantic matches for unfamiliar wording and alternatives. If the evidence is weak, the agent gets a request for context.
 
 Pharos derives pairings from patterns used together for the same task and device. Each entry links to alternatives with their differences. Selected interactions have additional guidance on when to use or avoid them. A paired pattern is optional. For example, preserve scroll position when returning to a collection and skip the animated transition under reduced motion.
+
+Pharos also matches descriptions of an entire task. For example, “I picked a category and now I can't see any of my saved items” can match a filtered collection with no results. The agent checks whether items still exist, explains the active filter and offers to clear just that choice while preserving the sort order. To run the model-backed regression tests, run `bun run setup:semantic` before `bun test`.
 
 ### Save decisions and review a change
 
@@ -93,6 +95,8 @@ After `bun install --frozen-lockfile`, add a server named `pharos` to your clien
 ```
 
 For a server independent of the checkout, run `bun run build:mcp`, copy `dist/pharos.mjs` to a stable location and use that absolute path in `args`. Rebuild and replace the copy after catalog changes. Restart the client after changing the server.
+
+In T3 Code, set `eager: true` on the Pharos MCP server so T3 starts it at session launch. Keep the existing command and arguments, including `--stdio` if configured. Verify discovery in a fresh provider session by listing all seven tools and calling `get_project` with a test key. An older session may retain the four original tools after a server upgrade. The local embedding model loads on the first query.
 
 ## Explore
 
