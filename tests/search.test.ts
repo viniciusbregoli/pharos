@@ -4,6 +4,10 @@ import { createSearch } from "../src/search.ts";
 
 const search = createSearch(entries);
 
+test.each(["artwork preview", "artwork viewer", "album cover", "expand image"])("finds the image transition for %s", (query) => {
+  expect(search(query)[0]?.id).toBe("shared-element");
+});
+
 // Worded differently from the entries' own phrases, so this checks the search and not the data.
 test.each([
   ["undo deleting an item", "undo-action"],
@@ -44,3 +48,11 @@ test("an exact name comes first", () => {
 
 test("nonsense finds nothing", () => expect(search("zxqv blorptastic")).toEqual([]));
 test("an empty query keeps everything", () => expect(search("  ")).toHaveLength(entries.length));
+
+test("recommendations can require stronger evidence than a gallery search", () => {
+  const strict = createSearch(entries, { minCoverage: 1, literalFallback: false });
+  expect(strict("make it")).toEqual([]);
+  expect(strict("menu popover xxzzyy")).toEqual([]);
+  expect(search("menu popover xxzzyy").length).toBeGreaterThan(0);
+  expect(strict("origin aware popover")[0]?.id).toBe("origin-aware-popover");
+});
