@@ -51,7 +51,7 @@ header,nav,footer{display:flex;align-items:center;flex-wrap:wrap;gap:8px}header{
 h1{font-size:22px;letter-spacing:-.6px;margin:0}button{border:1px solid #d6deea;border-radius:8px;background:white;color:inherit;padding:10px 14px;font:inherit;cursor:pointer}
 button[aria-pressed=true]{background:#3158ce;color:white;border-color:#3158ce}kbd{font:12px monospace;margin-left:6px}
 :focus-visible{outline:3px solid #3158ce;outline-offset:3px}main{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:20px}
-figure{min-width:0;margin:0}figcaption{font-weight:600;margin-bottom:10px}img,video{display:block;max-width:100%;max-height:72vh;border-radius:8px;box-shadow:0 0 0 1px #d6deea}
+figure{min-width:0;margin:0}figcaption{font-weight:600;margin-bottom:10px}img,video{display:block;max-width:100%;max-height:960px;border-radius:8px;box-shadow:0 0 0 1px #d6deea}
 footer{margin-top:22px}input{flex:1;min-width:90px;accent-color:#3158ce}output{font-variant-numeric:tabular-nums}
 @media(max-width:680px){main{grid-auto-flow:row}button{padding:8px}nav{margin-top:8px}}
 </style>
