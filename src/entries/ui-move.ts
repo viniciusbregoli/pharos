@@ -1,5 +1,6 @@
 import type { Entry } from "../types.ts";
 import { C } from "../pen.ts";
+import { gallery, photo } from "../wire.ts";
 import { clamp, easeIn, easeInOut, easeOut, inOut, lerp, linear, seg, spring } from "../motion.ts";
 
 const group = "Move and morph";
@@ -30,20 +31,19 @@ export const move: Entry[] = [
       g.card(50, 14, 220, 172, 12);
       const v = inOut(t, 500, 1900, k.dur!, easeInOut);
       g.group({ a: 1 - v }, () => {
-        for (let i = 0; i < 6; i++) if (i !== 4) g.box(64 + (i % 3) * 66, 34 + Math.floor(i / 3) * 66, 60, 60, 8, C.line);
+        gallery.forEach((name, i) => {
+          if (i !== 4) photo(g, name, 64 + (i % 3) * 66, 34 + Math.floor(i / 3) * 66, 60, 60, 8);
+        });
       });
-      g.group({ a: v }, () => {
-        g.text("Paper lantern", 66, 138, 14, C.ink, "left", 700);
+      g.group({ a: seg(v, 0.85, 0.15) }, () => {
+        g.text("Valley camp", 66, 138, 14, C.ink, "left", 700);
         g.lines(66, 154, [180, 120]);
       });
       const x = lerp(130, 50, v);
       const y = lerp(100, 14, v);
       const w = lerp(60, 220, v);
       const h = lerp(60, 110, v);
-      g.clip(x, y, w, h, lerp(8, 12, v), () => {
-        g.fill(C.accent);
-        g.dot(x + w / 2, y + h / 2, h * 0.28, C.lamp);
-      });
+      photo(g, gallery[4], x, y, w, h, lerp(8, 12, v));
     },
   },
   {

@@ -1,7 +1,7 @@
 import type { Entry } from "../types.ts";
 import { C, W, type Pen } from "../pen.ts";
 import { easeInOut, easeOut, inOut, lerp, rnd, seg } from "../motion.ts";
-import { assemble, button, check, chevron, inGroup, photo, shadcn, site, topBar } from "../wire.ts";
+import { assemble, button, check, chevron, gallery, inGroup, photo, shadcn, site, topBar } from "../wire.ts";
 
 const section = inGroup("page", "Page sections, top to bottom");
 const surface = inGroup("page", "Backgrounds and surfaces");
@@ -27,7 +27,7 @@ export const sections: Entry[] = [
         g.box(0, 26, W, 1, 0, C.line);
         g.text("Your page", 160, 78, 24, C.line, "center", 700);
         g.lines(100, 98, [120], C.line);
-        photo(g, 50, 122, 220, 90);
+        photo(g, "pines", 50, 122, 220, 90);
       });
       g.clip(0, 0, W, h, 0, () => {
         g.box(0, 0, W, 26, 0, C.accent);
@@ -56,8 +56,8 @@ export const sections: Entry[] = [
       g.group({ y: -y }, () => {
         g.text("Scroll the page", 160, 72, 24, C.ink, "center", 700);
         g.lines(95, 94, [130], C.mute);
-        [0, 1, 2].forEach((i) => photo(g, 24 + i * 94, 122, 84, 70));
-        [0, 1, 2].forEach((i) => photo(g, 24 + i * 94, 208, 84, 70));
+        [0, 1, 2].forEach((i) => photo(g, gallery[i]!, 24 + i * 94, 122, 84, 70));
+        [0, 1, 2].forEach((i) => photo(g, gallery[i + 3]!, 24 + i * 94, 208, 84, 70));
       });
       const on = Math.min(1, y / 20);
       g.group({ a: on }, () => {
@@ -229,7 +229,7 @@ export const sections: Entry[] = [
       [0, 1, 2].forEach((i) => {
         const y = 14 + i * 62;
         const left = i % 2 === 0;
-        show(i * 2, () => photo(g, left ? 20 : 168, y, 132, 52, 7, i === 1 ? C.accent : C.onAccent, i === 1 ? C.shade : C.accent));
+        show(i * 2, () => photo(g, gallery[i]!, left ? 20 : 168, y, 132, 52, 7));
         show(i * 2 + 1, () => {
           const x = left ? 172 : 28;
           g.box(x, y + 9, 70, 9, 3, C.ink);

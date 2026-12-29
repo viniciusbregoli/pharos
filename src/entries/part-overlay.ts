@@ -1,7 +1,7 @@
 import type { Entry } from "../types.ts";
 import { C, type Pen } from "../pen.ts";
 import { backOut, easeInOut, easeOut, inOut, lerp, seg } from "../motion.ts";
-import { app, button, chevron, inGroup, photo, scrim, shadcn } from "../wire.ts";
+import { app, button, chevron, gallery, inGroup, photo, scrim, shadcn } from "../wire.ts";
 
 const over = inGroup("part", "Opens on top");
 
@@ -120,7 +120,7 @@ export const overlays: Entry[] = [
     draw(g, t) {
       app(g);
       g.card(40, 40, 240, 50, 9);
-      photo(g, 48, 47, 48, 36, 5);
+      photo(g, "camp", 48, 47, 48, 36, 5);
       g.lines(106, 56, [80, 54], C.line, 12, 6);
       const v = inOut(t, 600, 3200, 150, easeOut, 110);
       if (v) g.box(246, 54, 24, 22, 6, C.tint);
@@ -263,7 +263,7 @@ export const overlays: Entry[] = [
       [0, 1, 2].forEach((i) => {
         const on = i === 1 && t > 700 && t < 3200;
         if (on) g.box(24 + i * 94, 42, 84, 82, 9, C.selected);
-        photo(g, 34 + i * 94, 50, 64, 48, 6);
+        photo(g, gallery[i]!, 34 + i * 94, 50, 64, 48, 6);
         g.box(46 + i * 94, 107, 40, 6, 3, C.mute);
       });
       const v = inOut(t, 750, 3200, 110, easeOut, 100);

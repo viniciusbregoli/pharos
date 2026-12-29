@@ -1,7 +1,7 @@
 import type { Entry } from "../types.ts";
 import { C, type Pen } from "../pen.ts";
 import { clamp, easeInOut, easeOut, lerp, rnd, seg } from "../motion.ts";
-import { inGroup, photo } from "../wire.ts";
+import { gallery, inGroup, photo } from "../wire.ts";
 
 const text = inGroup("ui", "Text and scrolling");
 
@@ -175,7 +175,7 @@ export const textScroll: Entry[] = [
         g.group({ ox: 160, oy: y, s: 1 - (depth * k.shrink!) / 100 }, () => {
           g.card(50, y, 220, 126, 12, [C.mute, C.ink, C.accent][i]!);
           g.text(s, 70, y + 26, 20, C.paper, "left", 700);
-          photo(g, 70, y + 46, 180, 64, 7, C.paper + "55", C.paper + "77");
+          photo(g, gallery[i]!, 70, y + 46, 180, 64, 7);
         });
       });
       g.box(306, 14, 6, 172, 3, C.line);

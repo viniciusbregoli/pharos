@@ -1,5 +1,6 @@
 import type { Entry } from "../types.ts";
 import { C } from "../pen.ts";
+import { photo } from "../wire.ts";
 import { clamp, easeInOut, easeOut, lerp, seg, spring } from "../motion.ts";
 
 const group = "React to the hand";
@@ -278,13 +279,14 @@ export const touch: Entry[] = [
       g.card(60, 10, 200, 180, 12);
       g.clip(60, 10, 200, 180, 12, () => {
         g.group({ y: -s * (k.back! / 100) }, () => {
-          g.box(60, 10, 200, 190, 0, "#3158ce");
-          g.dot(210, 50, 20, C.lamp);
-          g.poly([[40, 200], [120, 62], [200, 200]], "#214689");
-          g.poly([[130, 200], [210, 98], [300, 200]], "#152c64");
+          photo(g, "camp", 60, 10, 200, 150, 0);
         });
         g.group({ y: -s }, () => {
-          g.text("Night harbor", 160, 118, 24, "#ffffff", "center", 700);
+          const shade = g.c.createLinearGradient(0, 60, 0, 160);
+          shade.addColorStop(0, "rgba(5,13,20,0)");
+          shade.addColorStop(1, "rgba(5,13,20,0.8)");
+          g.box(60, 60, 200, 100, 0, shade);
+          g.text("Night camp", 160, 118, 24, "#ffffff", "center", 700);
           g.box(60, 160, 200, 200, 0, C.paper);
           g.lines(80, 178, [160, 150, 156, 90, 0, 160, 140, 120], C.line, 13);
         });
