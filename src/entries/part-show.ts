@@ -1,7 +1,7 @@
 import type { Entry } from "../types.ts";
 import { C, type Pen } from "../pen.ts";
 import { easeInOut, easeOut, lerp, linear, rnd, seg } from "../motion.ts";
-import { app, button, check, chevron, inGroup, photo, shadcn } from "../wire.ts";
+import { app, button, check, chevron, gallery, inGroup, photo, shadcn } from "../wire.ts";
 
 const way = inGroup("part", "Find your way");
 const info = inGroup("part", "Show information");
@@ -65,7 +65,7 @@ export const wayfinding: Entry[] = [
       g.box(lerp(X[i]!, X[i + 1]!, at - i), 47.5, lerp(L[i]!, L[i + 1]!, at - i), 3.5, 1.7, C.accent);
       const a = Math.min(1, Math.abs(at - on) < 0.05 ? 1 : 0.3);
       g.group({ a }, () => {
-        if (on === 0) { photo(g, 24, 66, 120, 112); g.lines(158, 72, [130, 110, 124, 80], C.line, 16, 7); }
+        if (on === 0) { photo(g, "pines", 24, 66, 120, 112); g.lines(158, 72, [130, 110, 124, 80], C.line, 16, 7); }
         if (on === 1) [0, 1, 2].forEach((r) => { g.dot(36, 82 + r * 38, 10, C.line); g.lines(56, 76 + r * 38, [150, 90], C.line, 11); });
         if (on === 2) [0, 1, 2].forEach((r) => { g.box(24, 78 + r * 36, 90, 7, 3, C.mute); g.box(262, 72 + r * 36, 34, 18, 9, r ? C.line : C.mute); g.dot(r ? 271 : 287, 81 + r * 36, 7, C.paper); });
       });
@@ -86,7 +86,7 @@ export const wayfinding: Entry[] = [
     draw(g, t) {
       g.fill(C.paper);
       const depth = t < 900 ? 1 : t < 1900 ? 2 : t < 3700 ? 3 : 1;
-      const names = ["Shop", "Shoes", "Trail runner"];
+      const names = ["Shop", "Prints", "High pass"];
       const X = [24, 76, 134];
       names.slice(0, depth).forEach((s, i) => {
         const v = i === 0 ? 1 : seg(t, [0, 900, 1900][i]!, 200, easeOut);
@@ -98,9 +98,9 @@ export const wayfinding: Entry[] = [
         });
       });
       g.text(names[depth - 1]!, 24, 68, 24, C.ink, "left", 700);
-      if (depth === 1) [0, 1, 2].forEach((i) => photo(g, 24 + i * 94, 92, 84, 84));
-      else if (depth === 2) [0, 1, 2, 3].forEach((i) => photo(g, 24 + i * 70, 92, 62, 62));
-      else { photo(g, 24, 92, 150, 92); g.lines(190, 98, [104, 90, 98, 60], C.line, 15, 7); }
+      if (depth === 1) [0, 1, 2].forEach((i) => photo(g, gallery[i]!, 24 + i * 94, 92, 84, 84));
+      else if (depth === 2) [0, 1, 2, 3].forEach((i) => photo(g, gallery[i]!, 24 + i * 70, 92, 62, 62));
+      else { photo(g, "summit", 24, 92, 150, 92); g.lines(190, 98, [104, 90, 98, 60], C.line, 15, 7); }
     },
   }),
   way({
@@ -151,7 +151,7 @@ export const wayfinding: Entry[] = [
       const on = t < 1000 ? 0 : t < 2200 ? 1 : t < 3400 ? 3 : 0;
       const since = t - (t < 1000 ? -999 : t < 2200 ? 1000 : t < 3400 ? 2200 : 3400);
       g.group({ a: seg(since, 0, 200) }, () => {
-        if (on === 0) [0, 1].forEach((i) => photo(g, 110, 8 + i * 68, 100, 60));
+        if (on === 0) [0, 1].forEach((i) => photo(g, gallery[i]!, 110, 8 + i * 68, 100, 60));
         if (on === 1) { g.box(110, 10, 100, 18, 9, C.tint); [0, 1, 2, 3].forEach((i) => g.box(110 + (i % 2) * 53, 38 + Math.floor(i / 2) * 50, 47, 44, 6, C.line)); }
         if (on === 3) { g.dot(160, 36, 20, C.line); g.lines(135, 66, [50], C.mute); g.lines(110, 88, [100, 84, 94, 60], C.line, 12); }
       });
@@ -193,13 +193,13 @@ export const display: Entry[] = [
       const v = seg(t, 900, 160, easeOut) - seg(t, 2900, 160, easeOut);
       [0, 2].forEach((i) => g.group({ x: i * 98, a: 0.6 }, () => {
         g.box(18, 36, 88, 128, 9, C.paper);
-        photo(g, 18, 36, 88, 62, 9);
+        photo(g, i === 0 ? "camp" : "pines", 18, 36, 88, 62, 9);
         g.lines(28, 112, [56, 36], C.line, 12, 6);
       }));
       g.group({ y: -4 * v }, () => {
         g.group({ a: v }, () => g.card(116, 36, 88, 128, 9));
         g.box(116, 36, 88, 128, 9, C.paper);
-        photo(g, 116, 36, 88, 62, 9, C.accent, C.shade);
+        photo(g, "mug", 116, 36, 88, 62, 9);
         g.text("Clay mug", 126, 114, 13, C.ink, "left", 700);
         g.text("$24", 126, 130, 12, C.accent, "left", 700);
         g.lines(126, 146, [52], C.line);
@@ -328,7 +328,7 @@ export const display: Entry[] = [
       const at = seg(t, 1000, 450, easeOut) + seg(t, 2300, 450, easeOut) - 2 * seg(t, 4100, 600, easeInOut);
       [0, 1, 2, 3].forEach((i) => {
         const x = 62 + (i - at) * 200;
-        photo(g, x, 28, 190, 122, 11, i % 2 ? C.accent : C.onAccent, C.shade);
+        photo(g, gallery[i]!, x, 28, 190, 122, 11);
       });
       [[24, -1], [296, 1]].forEach(([x, d]) => {
         g.card(x! - 14, 75, 28, 28, 14);
@@ -455,7 +455,7 @@ export const display: Entry[] = [
         g.lines(26, 30 + i * 40, [Math.min(110, x - 46), Math.min(70, x - 60)], C.mute, 11);
       }));
       g.clip(x + 4, 14, 304 - x, 172, 9, () => {
-        photo(g, x + 16, 26, 280 - x, 70);
+        photo(g, "surf", x + 16, 26, 280 - x, 70);
         g.lines(x + 16, 110, [270 - x, 240 - x, 256 - x, 180 - x], C.line, 14, 6);
       });
       g.box(x - (held ? 2 : 1), 14, held ? 4 : 2, 172, 2, C.accent);

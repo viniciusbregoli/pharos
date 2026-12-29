@@ -3,6 +3,7 @@ import { glossary } from "../scripts/glossary.ts";
 import { byId, entries } from "../src/entries/index.ts";
 import { defaults, length } from "../src/player.ts";
 import { Pen } from "../src/pen.ts";
+import { gallery, photo } from "../src/wire.ts";
 import type { Knobs } from "../src/types.ts";
 
 /** Records every call and rejects NaN, which canvas would silently ignore. */
@@ -29,6 +30,35 @@ function fakeCanvas() {
 const SHADCN = "accordion alert alert-dialog aspect-ratio attachment avatar badge breadcrumb bubble button button-group calendar card carousel chart checkbox code-block collapsible combobox command context-menu dialog direction drawer dropdown-menu empty field form hover-card input input-group input-otp item kbd label marker menubar message message-scroller native-select navigation-menu pagination popover progress questionnaire radio-group resizable scroll-area select separator sheet sidebar skeleton slider sonner spinner switch table tabs textarea toast toggle toggle-group tooltip trace".split(" ");
 
 test("ids are unique", () => expect(byId.size).toBe(entries.length));
+
+test("photos cover their frame without stretching and inherit the group opacity", () => {
+  const { ctx, calls } = fakeCanvas();
+  const summit = { naturalWidth: 800, naturalHeight: 400, toString: () => "summit" } as HTMLImageElement;
+  const g = new Pen(ctx, 1, { summit });
+  g.group({ a: 0.4 }, () => photo(g, "summit", 20, 10, 80, 80, 5));
+  expect(calls).toContain("roundRect(20,10,80,80,5)");
+  expect(calls).toContain("clip()");
+  expect(calls).toContain("globalAlpha=0.4");
+  expect(calls).toContain("drawImage(summit,-20,10,160,80)");
+  photo(g, "summit", 0, 0, 300, 100);
+  expect(calls).toContain("drawImage(summit,0,-25,300,150)");
+});
+
+test("the shared element keeps the same photo from thumbnail to detail", () => {
+  const entry = byId.get("shared-element")!;
+  const photos = Object.fromEntries(gallery.map(name => [name, { naturalWidth: 600, naturalHeight: 400, toString: () => name }]));
+  const images = (t: number) => {
+    const { ctx, calls } = fakeCanvas();
+    entry.draw(new Pen(ctx, 1, photos), t, defaults(entry), { x: 0, y: 0, on: false });
+    return calls.filter(call => call.startsWith("drawImage("));
+  };
+  const grid = images(0);
+  for (const name of gallery) expect(grid.some(call => call.startsWith(`drawImage(${name},`))).toBe(true);
+  expect(grid.at(-1)).toStartWith("drawImage(camp,");
+  const detail = images(1200);
+  expect(detail).toHaveLength(1);
+  expect(detail[0]).toStartWith("drawImage(camp,");
+});
 
 test("GLOSSARY.md is up to date (run `bun run build`)", async () => {
   expect(await Bun.file(new URL("../GLOSSARY.md", import.meta.url)).text()).toBe(glossary(entries));

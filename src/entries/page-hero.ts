@@ -50,7 +50,7 @@ export const heroes: Entry[] = [
       }));
       show(1, () => g.lines(20, 119, [Math.min(100, cut - 34), Math.min(76, cut - 40)], C.line));
       show(2, () => button(g, 20, 148, 62, "Get it", C.ink));
-      show(3, () => photo(g, cut + 6, 34, 300 - cut, 152, 8, C.accent, C.shade));
+      show(3, () => photo(g, "mug", cut + 6, 34, 300 - cut, 152, 8));
     },
   }),
   hero({
@@ -67,15 +67,30 @@ export const heroes: Entry[] = [
     links: [site("Whop", "whop.com", "01"), site("Readymag", "readymag.com", "01")],
     near: [["hero-split", "The picture stays in its own half."], ["container-width", "The margin a full-bleed image breaks out of."]],
     draw(g, t, k) {
-      const drift = Math.sin((t / 5200) * Math.PI * 2) * 8;
-      g.group({ ox: 160, oy: 100, s: 1.12, x: drift }, () => photo(g, 0, 0, W, H, 0, "#88b7eb", "#3158ce"));
-      const shade = g.c.createLinearGradient(0, 50, 0, H);
-      shade.addColorStop(0, "rgba(10,22,46,0)");
-      shade.addColorStop(1, `rgba(10,22,46,${k.scrim! / 100})`);
+      const drift = Math.sin((t / 5200) * Math.PI * 2) * 5;
+      g.group({ ox: W / 2, oy: H / 2, s: 1.05, x: drift }, () => photo(g, "summit", 0, 0, W, H, 0));
+      const shade = g.c.createLinearGradient(0, 0, 0, H);
+      shade.addColorStop(0, "rgba(5,13,20,0.5)");
+      shade.addColorStop(0.24, "rgba(5,13,20,0)");
+      shade.addColorStop(0.45, "rgba(5,13,20,0)");
+      shade.addColorStop(1, `rgba(5,13,20,${k.scrim! / 100})`);
       g.fill(shade);
-      topBar(g, "#ffffff");
-      g.text("Made outside", 20, 142, 26, "#ffffff", "left", 700);
-      button(g, 20, 164, 66, "See the film", "#ffffff", C.night);
+
+      const white = "#fffdf6";
+      g.poly([[18, 23], [24, 13], [27, 13], [21, 23]], white);
+      g.poly([[23, 23], [29, 13], [35, 23], [31.5, 23], [29, 18.5], [26.5, 23]], white);
+      g.text("Outpost", 39, 18, 11, white, "left", 700);
+      g.text("Films", 212, 18, 8, white);
+      g.text("Journal", 245, 18, 8, white);
+      g.text("About", 302, 18, 8, white, "right");
+
+      g.box(19, 112, 13, 1.5, 0, "#ff8050");
+      g.text("FIELD FILMS   /   01", 37, 113, 6.5, white, "left", 700);
+      g.text("Made outside", 17, 137, 30, white, "left", 700);
+      g.box(18, 161, 73, 21, 11, white);
+      g.poly([[28, 168], [28, 175], [34, 171.5]], C.night);
+      g.text("See the film", 39, 172, 8.5, C.night, "left", 700);
+      g.text("04:32", 99, 172, 7.5, white);
     },
   }),
   hero({
@@ -156,7 +171,7 @@ export const pageWords: Entry[] = [
         g.text("The headline", 160, 46, 18, C.ink, "center", 700);
         g.lines(110, 64, [100], C.line);
         button(g, 132, 80, 56, "Buy", C.ink);
-        photo(g, 82, 138, 156, 56);
+        photo(g, "camp", 82, 138, 156, 56);
         g.lines(82, 206, [156, 140, 150, 90], C.line);
       });
       g.path([[0, 122], [320, 122]], C.accent, 2.5);

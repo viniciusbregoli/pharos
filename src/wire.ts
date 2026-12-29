@@ -20,12 +20,19 @@ export const button = (g: Pen, x: number, y: number, w: number, label: string, c
   g.text(label, x + w / 2, y + h / 2 + 0.5, 9, text, "center", 700);
 };
 
-export const photo = (g: Pen, x: number, y: number, w: number, h: number, r = 6, ground = C.line, hill = C.mute) =>
+export const gallery = ["surf", "dunes", "pines", "summit", "camp", "mug"] as const;
+
+export const photo = (g: Pen, name: keyof Pen["photos"], x: number, y: number, w: number, h: number, r = 6) => {
+  const image = g.photos[name];
+  if (!image) return g.box(x, y, w, h, r, C.dusk);
+  const scale = Math.max(w / image.naturalWidth, h / image.naturalHeight);
+  const width = image.naturalWidth * scale;
+  const height = image.naturalHeight * scale;
   g.clip(x, y, w, h, r, () => {
-    g.box(x, y, w, h, 0, ground);
-    g.dot(x + w * 0.72, y + h * 0.3, Math.min(w, h) * 0.11, "#ffffff");
-    g.poly([[x, y + h], [x + w * 0.36, y + h * 0.42], [x + w * 0.62, y + h * 0.78], [x + w * 0.78, y + h * 0.58], [x + w, y + h * 0.84], [x + w, y + h]], hill);
+    g.c.globalAlpha = g.a;
+    g.c.drawImage(image, x + (w - width) / 2, y + (h - height) / 2, width, height);
   });
+};
 
 export const topBar = (g: Pen, color = C.line) => {
   g.dot(20, 13, 4.5, color);

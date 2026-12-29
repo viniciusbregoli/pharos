@@ -1,7 +1,7 @@
 import type { Entry } from "../types.ts";
 import { C, type Pen } from "../pen.ts";
 import { clamp, easeInOut, easeOut, inOut, lerp, seg } from "../motion.ts";
-import { shadcn } from "../wire.ts";
+import { photo, shadcn } from "../wire.ts";
 
 const group = "Appear, disappear, swap";
 
@@ -153,16 +153,8 @@ export const appear: Entry[] = [
       g.fill(C.tint);
       const v = t < 1700 ? seg(t, 500, k.dur!) : 1 - seg(t, 2100, k.dur!);
       g.card(70, 30, 180, 140, 12);
-      g.clip(70, 30, 180, 140, 12, () => {
-        g.fill(C.selected);
-        g.dot(210, 70, 22, "#ffffff");
-        g.poly([[50, 180], [130, 80], [210, 180]], C.mute);
-        g.group({ a: v }, () => {
-          g.fill(C.accent);
-          g.dot(110, 72, 16, C.lamp);
-          g.poly([[90, 180], [190, 100], [290, 180]], C.ink);
-        });
-      });
+      photo(g, "dunes", 70, 30, 180, 140, 12);
+      g.group({ a: v }, () => photo(g, "surf", 70, 30, 180, 140, 12));
     },
   },
   {
@@ -309,10 +301,7 @@ export const appear: Entry[] = [
       const out = seg(t, 2500, 500, easeInOut);
       g.frame(60, 30, 200, 140, 4, C.line);
       g.clip(60 + 200 * out, 30, 200 * (v - out), 140, 0, () => {
-        g.fill(C.accent);
-        g.dot(205, 74, 20, C.lamp);
-        g.poly([[40, 180], [120, 78], [200, 180]], C.ink);
-        g.poly([[130, 180], [200, 112], [290, 180]], "#152c64");
+        photo(g, "pines", 60, 30, 200, 140, 4);
       });
       if (v > 0 && v < 1) g.box(59 + 200 * v, 24, 2, 152, 1, C.ink);
     },
