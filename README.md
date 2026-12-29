@@ -6,6 +6,10 @@ Pharos is a visual dictionary for people who can picture an interaction but don'
 
 Named for the lighthouse of Alexandria, Pharos includes 195 entries and 17 links to prompts for improving existing projects.
 
+![Pharos showing the hero gallery, the centered hero demo and playback controls](docs/catalog.png)
+
+Try **Pages** to compare layouts, or press **/** and describe an interaction. Select a result and slow the demo to **0.25×** to see what moves first. Use **Add to brief** to keep the pattern with your chosen settings.
+
 ## Run locally
 
 Install [Bun](https://bun.sh/) and run these commands in the project directory.
