@@ -1,20 +1,32 @@
 // Keep the standalone page usable over file:// without any network requests.
 import { $ } from "bun";
+import { resolve } from "node:path";
 import { entries } from "../src/entries/index.ts";
+import { gallery } from "../src/wire.ts";
 import { glossary } from "./glossary.ts";
 
 const root = new URL("..", import.meta.url).pathname;
 const read = (path: string) => Bun.file(root + path).text();
-const base64 = async (path: string) => Buffer.from(await Bun.file(root + path).arrayBuffer()).toString("base64");
+const base64 = async (path: string) => Buffer.from(await Bun.file(resolve(root, path)).arrayBuffer()).toString("base64");
 
 const bundle = await Bun.build({
   entrypoints: [root + "src/app.tsx"],
   target: "browser",
+  plugins: [{
+    name: "inline-scenes",
+    setup(build) {
+      build.onLoad({ filter: /\.webp$/ }, async ({ path }) => ({
+        loader: "text",
+        contents: "data:image/webp;base64," + await base64(path),
+      }));
+    },
+  }],
   minify: true,
   define: { "process.env.NODE_ENV": '"production"' },
 });
 if (!bundle.success) throw new AggregateError(bundle.logs, "Bundling failed");
 const js = (await bundle.outputs[0]!.text()).replaceAll("</script", "<\\/script");
+if (js.match(/data:image\/webp;base64,\w/g)?.length !== gallery.length) throw new Error("Missing demo photos");
 
 const font = "assets/fonts/familjen-grotesk-latin-wght-normal.woff2";
 const compiled = await $`bunx --bun tailwindcss -i ./src/style.css --minify`.cwd(root).text();

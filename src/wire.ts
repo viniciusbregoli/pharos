@@ -20,6 +20,8 @@ export const button = (g: Pen, x: number, y: number, w: number, label: string, c
   g.text(label, x + w / 2, y + h / 2 + 0.5, 9, text, "center", 700);
 };
 
+export const gallery = ["surf", "dunes", "pines", "summit", "camp", "mug"] as const;
+
 export const photo = (g: Pen, x: number, y: number, w: number, h: number, r = 6, ground = C.line, hill = C.mute) =>
   g.clip(x, y, w, h, r, () => {
     g.box(x, y, w, h, 0, ground);

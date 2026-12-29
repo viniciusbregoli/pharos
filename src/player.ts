@@ -1,4 +1,5 @@
 import { H, Pen, W } from "./pen.ts";
+import type { Photos } from "./photos.ts";
 import type { Entry, Knobs, Pointer } from "./types.ts";
 
 export const defaults = (e: Entry): Knobs => Object.fromEntries(Object.entries(e.knobs).map(([id, k]) => [id, k.value]));
@@ -16,7 +17,7 @@ export class Player {
   private events = new AbortController();
   private c: CanvasRenderingContext2D;
 
-  constructor(public canvas: HTMLCanvasElement, public entry: Entry) {
+  constructor(public canvas: HTMLCanvasElement, public entry: Entry, private photos: Photos) {
     this.c = canvas.getContext("2d")!;
     this.knobs = defaults(entry);
     this.t = entry.poster;
@@ -66,6 +67,6 @@ export class Player {
     const scale = width / W;
     c.setTransform(scale, 0, 0, scale, 0, 0);
     c.globalAlpha = 1;
-    this.entry.draw(new Pen(c, scale), this.t, this.knobs, this.pointer);
+    this.entry.draw(new Pen(c, scale, this.photos), this.t, this.knobs, this.pointer);
   }
 }

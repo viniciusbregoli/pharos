@@ -3,6 +3,7 @@ import { Pause, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { Player, defaults } from "./player";
+import { loadPhotos } from "./photos";
 import { setDarkMode } from "./pen";
 import type { Entry, Knobs } from "./types";
 
@@ -26,6 +27,7 @@ function redraw() {
   active.forEach((p) => p.redraw());
 }
 redraw();
+const photos = loadPhotos(redraw);
 dark.addEventListener("change", redraw);
 document.fonts.load('600 16px "Familjen Grotesk"').then(redraw);
 let last = performance.now();
@@ -41,7 +43,7 @@ function useCanvas(entry: Entry, play: boolean, knobs?: Knobs) {
   const player = useRef<Player | null>(null);
   useEffect(() => {
     const el = canvas.current!;
-    const p = new Player(el, entry);
+    const p = new Player(el, entry, photos);
     player.current = p;
     active.set(el, p);
     visibility.observe(el);

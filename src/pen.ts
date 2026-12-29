@@ -1,3 +1,5 @@
+import type { Photos } from "./photos.ts";
+
 export const W = 320;
 export const H = 200;
 
@@ -53,7 +55,7 @@ let sheet: OffscreenCanvas | undefined;
 /** A small drawing kit over canvas. Coordinates are always 320 x 200. */
 export class Pen {
   a = 1;
-  constructor(public c: CanvasRenderingContext2D, public scale: number) {}
+  constructor(public c: CanvasRenderingContext2D, public scale: number, public photos: Photos = {}) {}
 
   private ink(fill: string | CanvasGradient) {
     this.c.globalAlpha = Math.max(0, Math.min(1, this.a));
@@ -168,7 +170,7 @@ export class Pen {
     const source = sheet;
     const c = source.getContext("2d") as unknown as CanvasRenderingContext2D;
     c.setTransform(this.scale, 0, 0, this.scale, 0, 0);
-    scene(new Pen(c, this.scale));
+    scene(new Pen(c, this.scale, this.photos));
     return (radius, copies = 20) => {
       for (let i = 0; i < copies; i++) {
         const d = radius * Math.sqrt((i + 0.5) / copies);
