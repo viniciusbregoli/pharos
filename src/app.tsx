@@ -9,6 +9,7 @@ import {
   ClipboardList,
   Code2,
   Columns2,
+  ExternalLink,
   Gamepad2,
   Layers,
   LayoutGrid,
@@ -16,6 +17,7 @@ import {
   Palette,
   Pause,
   Play,
+  Plug,
   Search,
   Sparkles,
   Spline,
@@ -32,6 +34,7 @@ import { examples, searchExamples } from "./examples";
 import { createSearch } from "./search";
 import { startFrom, type Brief } from "./brief";
 import { recipes } from "./recipes";
+import { INSTALL_GUIDE, installRequest } from "./install";
 import { fixes, fixRequest, fixUrl, PROMPTS_PAGE } from "./prompts";
 import { reduce, Thumbnail } from "./preview";
 import { Detail, BriefEditor, CopyButton } from "./detail";
@@ -85,7 +88,7 @@ function App() {
   const [id, setId] = useState(initial);
   const [brief, save] = useState(readBrief);
   const [paused, pause] = useState(reduce.matches);
-  const [overlay, setOverlay] = useState<"help" | "menu" | "commands" | null>(null);
+  const [overlay, setOverlay] = useState<"help" | "menu" | "commands" | "agent" | null>(null);
   const [term, setTerm] = useState("");
   const input = useRef<HTMLInputElement>(null);
   const detail = useRef<HTMLElement>(null);
@@ -213,6 +216,7 @@ function App() {
   const props = { brief, save, open };
   const commands: [string, () => void][] = [
     ["Open project brief", () => open("brief")],
+    ["Add Pharos to your agent", () => show("agent")],
     [paused ? "Play previews" : "Pause previews", toggle],
     ...sections.map(([a, name]): [string, () => void] => ["Browse " + name, () => choose(a)]),
   ];
@@ -271,6 +275,17 @@ function App() {
             onClick={() => show("help")}
           >
             <CircleHelp />
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            title="Add Pharos to your agent"
+            aria-label="Add to agent"
+            className="hidden min-[360px]:inline-flex"
+            onClick={() => show("agent")}
+          >
+            <Plug />
+            <span className="hidden desk:inline">Add to agent</span>
           </Button>
           <Button
             id="brief"
@@ -442,11 +457,31 @@ function App() {
           className="max-h-[85dvh] overflow-y-auto bg-card"
         >
           <DialogTitle>
-            {overlay === "help" ? "Keyboard shortcuts" : overlay === "menu" ? "Sections" : "Jump to"}
+            {overlay === "help"
+              ? "Keyboard shortcuts"
+              : overlay === "menu"
+                ? "Sections"
+                : overlay === "agent"
+                  ? "Add Pharos to your agent"
+                  : "Jump to"}
           </DialogTitle>
-          <DialogDescription className="sr-only">Find a term or choose an action.</DialogDescription>
+          <DialogDescription className={overlay === "agent" ? "" : "sr-only"}>
+            {overlay === "agent"
+              ? "Paste this into Claude Code, Codex, Cursor or any agent that can run commands. It downloads the MCP server and connects it for you."
+              : "Find a term or choose an action."}
+          </DialogDescription>
           {overlay === "menu" ? (
             navigation
+          ) : overlay === "agent" ? (
+            <>
+              <p className="rounded-xl bg-muted p-4 text-[15px] leading-relaxed wrap-anywhere">{installRequest}</p>
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                <CopyButton text={installRequest} />
+                <a className="reference text-sm" href={INSTALL_GUIDE} target="_blank" rel="noopener noreferrer">
+                  Set it up by hand <ExternalLink className="inline size-3" />
+                </a>
+              </div>
+            </>
           ) : overlay === "help" ? (
             shortcuts.map(([key, name]) => (
               <p className="flex justify-between" key={key}>

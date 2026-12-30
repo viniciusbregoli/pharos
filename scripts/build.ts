@@ -41,5 +41,13 @@ if (/(?:src|href)="\.\//.test(html) || !css.includes("data:font/woff2")) throw n
 await Bun.write(root + "dist/pharos.html", html);
 // Existing bookmarks and file-scoped local storage still use the original path.
 await Bun.write(root + "dist/alexandria.html", html);
+
+// The hosted copy also serves the MCP server and the guide agents follow to install it.
+const server = await Bun.build({ entrypoints: [root + "scripts/mcp/server.ts"], target: "bun" });
+if (!server.success) throw new AggregateError(server.logs, "Bundling the MCP server failed");
+await Bun.write(root + "dist/site/index.html", html);
+await Bun.write(root + "dist/site/install.md", Bun.file(root + "docs/install.md"));
+await Bun.write(root + "dist/site/pharos.mjs", server.outputs[0]!);
+
 await Bun.write(root + "GLOSSARY.md", glossary(entries));
 console.log(`dist/pharos.html ${Math.round(html.length / 1024)} KB, ${entries.length} terms`);
