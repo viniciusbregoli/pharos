@@ -85,7 +85,13 @@ Preferred patterns rank higher among relevant options. Rejected patterns are exc
 
 ### Connect an MCP client
 
-After `bun install --frozen-lockfile`, add a server named `pharos` to your client's MCP configuration. Replace the paths with the output of `command -v bun` and the absolute path to this checkout's server.
+Paste this into any agent that can run commands. **Add to agent** on [the site](https://pharos.viniciusbregoli.dev/) copies the same request.
+
+> Read https://pharos.viniciusbregoli.dev/install.md and follow it to add the Pharos MCP server to this agent.
+
+[docs/install.md](docs/install.md) is the source of that guide and also covers manual setup for each client. It needs Bun but no checkout.
+
+To run the server from a checkout instead, after `bun install --frozen-lockfile`, add a server named `pharos` to your client's MCP configuration. Replace the paths with the output of `command -v bun` and the absolute path to this checkout's server.
 
 ```json
 {
@@ -101,6 +107,10 @@ After `bun install --frozen-lockfile`, add a server named `pharos` to your clien
 For a server independent of the checkout, run `bun run build:mcp`, copy `dist/pharos.mjs` to a stable location and use that absolute path in `args`. Rebuild and replace the copy after catalog changes. Restart the client after changing the server.
 
 In T3 Code, set `eager: true` on the Pharos MCP server so T3 starts it at session launch. Keep the existing command and arguments, including `--stdio` if configured. Verify discovery in a fresh provider session by listing all seven tools and calling `get_project` with a test key. An older session may retain the four original tools after a server upgrade. The local embedding model loads on the first query.
+
+### Publish the site
+
+`bun run build` writes the hosted files to `dist/site`: the gallery, `install.md` and the bundled `pharos.mjs`. Copy all three to the root of the `gh-pages` branch, keeping `CNAME` and `.nojekyll`. Agents install from these files, so publish them together after changing the server.
 
 ## Explore
 
